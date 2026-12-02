@@ -2,6 +2,11 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-03
+
+### Removed
+- Removed 4 confirmed unused legacy analysis files: `src/lib/analysis.functions.ts`, `src/lib/analysis.server.ts`, `src/components/AnalysisResultView.tsx`, and `src/components/TabMockContent.tsx`.
+
 ## [1.0.3] - 2026-12-03
 
 ### Fixed

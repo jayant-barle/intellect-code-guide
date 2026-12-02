@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.0.4 Dead Code Removal)
+
+- Confirmed zero references across the repository to `analysis.functions.ts`, `analysis.server.ts`, `AnalysisResultView.tsx`, and `TabMockContent.tsx` before deletion.
+- Verified active Python analysis smoke test (`generateAnalysis` local fallback) + `npm test` + `npx tsc --noEmit` + `npm run build`.
+
 ## Verification Summary (v1.0.3 Draw.io Structural XML Importer)
 
 - `src/lib/diagram/__tests__/drawio-importer.test.ts`: **6/6 test cases passing** covering basic nodes/edges, nested groups/zones, `>` inside attributes, XML entity decoding, HTML/script stripping, `<object>` wrappers, malformed XML errors, dangling edge warnings, empty diagrams, compressed payload rejection, and XXE `DOCTYPE`/`ENTITY` blocking.
