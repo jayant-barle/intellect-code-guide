@@ -1,5 +1,28 @@
-"""PyLens Diagram Engine core modules (Phase 1: registry and design tokens)."""
+"""PyLens Diagram Engine core modules (Phases 1-2: registry, tokens, primitives, layouts)."""
 
+from app.diagrams.animation import (
+    build_animation_controls_html,
+    build_animation_script,
+    build_animation_styles,
+)
+from app.diagrams.layouts import (
+    build_block_registry,
+    build_sample_document,
+    compute_diagram_layout,
+)
+from app.diagrams.primitives import (
+    compute_orthogonal_path,
+    escape_xml,
+    estimate_text_width,
+    fan_attach_point,
+    render_defs,
+    render_edge_svg,
+    render_node_svg,
+    render_semantic_icon,
+    render_zone_svg,
+    route_orthogonal_edge,
+    truncate_text,
+)
 from app.diagrams.registry import (
     ALL_DIAGRAM_TYPES,
     DIAGRAM_TYPE_REGISTRY,
@@ -10,6 +33,7 @@ from app.diagrams.registry import (
     list_diagram_types_by_category,
     search_diagram_types,
 )
+from app.diagrams.renderer import RenderedDiagram, render_diagram
 from app.diagrams.tokens import (
     DEFAULT_PROFILES,
     DEFAULT_TYPOGRAPHY,
@@ -49,9 +73,20 @@ __all__ = [
     "TERMINAL_TOKENS",
     "ComplexityBudget",
     "DiagramTypeMeta",
+    "RenderedDiagram",
+    "build_animation_controls_html",
+    "build_animation_script",
+    "build_animation_styles",
+    "build_block_registry",
+    "build_sample_document",
     "composite_over",
+    "compute_diagram_layout",
+    "compute_orthogonal_path",
     "contrast_ratio",
     "ensure_contrast_accent",
+    "escape_xml",
+    "estimate_text_width",
+    "fan_attach_point",
     "get_default_profile",
     "get_diagram_type",
     "get_layout_family_for_type",
@@ -59,7 +94,15 @@ __all__ = [
     "parse_color",
     "parse_design_profile",
     "relative_luminance",
+    "render_defs",
+    "render_diagram",
+    "render_edge_svg",
+    "render_node_svg",
+    "render_semantic_icon",
+    "render_zone_svg",
     "resolve_tokens",
+    "route_orthogonal_edge",
     "search_diagram_types",
     "serialize_design_profile",
+    "truncate_text",
 ]

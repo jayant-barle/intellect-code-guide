@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-03
+
+### Added
+
+- Ported SVG primitives, orthogonal edge routing, semantic icons, static-first animation styles/controls/scripts, all 19 layout families (54 diagram types), and deterministic SVG/HTML rendering into `backend/app/diagrams/{primitives.py,animation.py,renderer.py}` and `backend/app/diagrams/layouts/`.
+- Added Phase 2 unit and 54-type byte-for-byte cross-language parity tests in `backend/tests/{test_primitives_and_renderer.py,test_phase2_ts_parity.py}` and documented Ponytail application notes in `backend/tests/PHASE2_IMPLEMENTATION_NOTES.md`.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

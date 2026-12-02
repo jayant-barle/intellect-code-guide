@@ -1,6 +1,6 @@
 # PyLens Diagram Engine — TypeScript to Python Migration Plan
 
-**Status:** Phase 1 Complete (`v1.1.0` — `backend/` foundation, Pydantic v2 models, 54-type registry, and 5 design profiles verified)  
+**Status:** Phase 2 Complete (`v1.2.0` — `primitives.py`, 19 layout families / 54 types in `layouts/`, `animation.py`, and `renderer.py` verified with 100% byte-for-byte TS parity)  
 **Source of Truth Baseline:** PyLens Diagram Design Engine `v1.0.10` (`src/lib/diagram/`, `src/components/DiagramStudio.tsx`, `scripts/diagram-cli.ts`, `.github/workflows/diagram-ci.yml`)  
 **Target:** Modular Python backend (`backend/`) preserving 100% feature, schema, rendering, validation, import/export, AI, MCP, and CLI parity while keeping the React 19 / TanStack Start frontend operational.
 

@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.2.0 Python Migration Phase 2)
+
+- Implemented `backend/app/diagrams/{primitives.py,animation.py,renderer.py}` and `backend/app/diagrams/layouts/{__init__.py,graph.py,charts.py,specialized.py}`.
+- `python -m pytest -v` (in `backend/`): **16/16 tests passing** (`0.48s`), including `test_all_54_types_exact_layout_svg_and_html_parity_with_ts` verifying byte-for-byte `LayoutResult`, `svg`, `html`, and `step` animation parity across all 54 diagram types and 19 layout families against the live TypeScript engine (`backend/tests/PHASE2_IMPLEMENTATION_NOTES.md`).
+- `python -m ruff check .` and `python -m ruff format --check .` (in `backend/`): **0 errors** across 24 files.
+- Existing TS app (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`): verified passing with zero TS code changes.
+
 ## Verification Summary (v1.1.0 Python Migration Phase 1)
 
 - Implemented `backend/` foundation (`pyproject.toml`, `app/models/`, `app/diagrams/{registry.py,tokens.py}`, `tests/`).
