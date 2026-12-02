@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.11] - 2026-12-03
+
+### Added
+
+- Added `PYTHON_MIGRATION_PLAN.md` with a full TypeScript-to-Python audit, 1:1 feature mapping (54 diagram types, 19 layout families, 5 profiles, validator, importers, exporters, AI, MCP, CLI, CI), proposed `backend/` FastAPI/Pydantic architecture, dependency evaluation, frontend/backend boundaries, compatibility/rollback strategy, and phased migration roadmap.
+- Updated `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `TASKS.md`, and `TESTING.md` with the Python migration plan and parity verification strategy.
+
 ## [1.0.10] - 2026-12-03
 
 ### Changed

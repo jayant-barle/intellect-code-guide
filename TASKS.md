@@ -52,3 +52,13 @@
 - [x] Run full regression, typecheck, build, and finalize docs
 
 ## Milestone 7: Developer/Agent CLI, MCP & Final Verification
+
+## Milestone 8: Python Diagram Engine Migration (`PYTHON_MIGRATION_PLAN.md`)
+
+- [x] Phase 0: Audit all TypeScript diagram modules, map features to Python, and document migration plan (`v1.0.11`)
+- [ ] Phase 1: Scaffold `backend/`, Pydantic v2 models, 54-type `registry.py`, and `tokens.py`
+- [ ] Phase 2: Port `primitives.py`, 19 layout families (`layouts/`), `animation.py`, and `renderer.py`
+- [ ] Phase 3: Port `validator.py` (geometry, `customBounds`, WCAG, a11y, SVG safety, auto-fix)
+- [ ] Phase 4: Port `importers/` (`defusedxml` Draw.io, Mermaid, Excalidraw, PlantUML) and `exporters/` (HTML, SVG, PDF, JSON, optional PNG)
+- [ ] Phase 5: Port `ai/`, FastAPI endpoints, MCP stdio server, CLI, and CI workflow
+- [ ] Phase 6: Connect `DiagramStudio.tsx` behind `PYLENS_USE_PYTHON_DIAGRAMS`, verify dual-run parity, and retire TS engine in `v2.0.0`

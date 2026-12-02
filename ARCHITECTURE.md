@@ -39,3 +39,9 @@ User Prompt / Import
 ```
 
 The LLM never emits raw unvalidated SVG/HTML; it produces structured `DiagramDocument` JSON, and the deterministic engine handles geometry, connectors, tokens, and safety.
+
+## 4. Planned Python Backend Architecture (`PYTHON_MIGRATION_PLAN.md`)
+
+- **Target Layout:** `backend/` (`app/`, `api/routes/`, `models/`, `diagrams/{registry,tokens,primitives,layouts/,animation,renderer,validator,importers/,exporters/}`, `ai/`, `mcp/`, `cli/`, `tests/`).
+- **Boundary:** `DiagramStudio.tsx` retains React UI, `localStorage` saved diagrams/profiles, `MERMAID_HANDOFF_KEY`, `createDiagramRenderMemo` title-input isolation, and browser `<canvas>` PNG fallback; Python FastAPI + Pydantic v2 assumes schemas, 54-type/19-family layout, SVG/HTML rendering, geometry/a11y/safety validation, importers (`defusedxml` for Draw.io), exporters, AI generation/fallback, MCP, and CLI behind a feature-flagged bridge (`PYLENS_USE_PYTHON_DIAGRAMS`).
+- **Preserved Existing Server Modules:** Python code analysis (`analyze-run.server.ts`, `local-analyzer.server.ts`, `optimizer.server.ts`, `test-generator.server.ts`, `codebase-analyzer.server.ts`) and Supabase `public.analyses` persistence remain unchanged.

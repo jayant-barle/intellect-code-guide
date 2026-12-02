@@ -6,6 +6,15 @@
 npm test
 ```
 
+## Verification Summary (v1.0.11 Python Migration Planning)
+
+- Audit and planning only (`PYTHON_MIGRATION_PLAN.md`); no runtime TypeScript or Python code was added or modified.
+- Planned Python verification strategy (`backend/tests/` via `pytest`):
+  - **Unit & Schema Parity:** Pydantic v2 validation, 54-type registry, 5 design profiles, WCAG contrast math.
+  - **54-Type Golden Parity:** Cross-language golden fixture comparisons (TS vs Python `LayoutResult`, `ValidationReport`, SVG/HTML) covering every one of the 54 diagram types and 19 layout families.
+  - **Security & Robustness:** `defusedxml` XXE/DOCTYPE rejection on Draw.io XML, SVG safety sanitization, and `resolve_safe_workspace_path` traversal rejection.
+  - **Dual-Run CI:** Run both `npm test` (TS) and `pytest` (Python) during Phases 1–6 before retiring TS modules in `v2.0.0`.
+
 ## Verification Summary (v1.0.10 Diagram Studio Title Render Optimization)
 
 - Added `src/lib/diagram/__tests__/render-memo.test.ts` (**4/4 tests passing**) verifying `createDiagramRenderMemo` keeps layout/validation execution count at `1` across 10 title keystrokes on `architecture` diagrams while updating `<title>`, `aria-label`, and `blockRegistry.title`, recomputes on `loop` title changes and on `nodes`/`edges`/profile dimension or theme changes, and preserves updated titles across `html`, `svg`, `json`, and `pdf` exports.
