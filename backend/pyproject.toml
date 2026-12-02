@@ -1,0 +1,25 @@
+[project]
+name = "pylens-diagram-backend"
+version = "1.1.0"
+description = "Python backend foundation for the PyLens Diagram Design Engine"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "pydantic>=2.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

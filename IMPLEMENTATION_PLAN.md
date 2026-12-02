@@ -46,8 +46,8 @@
 
 ## Milestone 8: Python Diagram Engine Migration (Planned — see `PYTHON_MIGRATION_PLAN.md`)
 
-- **Phase 0 (v1.0.11):** Complete TypeScript-to-Python audit, feature mapping, dependency evaluation, and phased migration plan.
-- **Phase 1 (v1.1.0):** Scaffold `backend/`, Pydantic v2 schemas (`types.ts`), 54-type `registry.py`, and `tokens.py` (5 profiles + WCAG math).
+- **Phase 0 (v1.0.11):** Complete TypeScript-to-Python audit, feature mapping, dependency evaluation, and phased migration plan. _(Done)_
+- **Phase 1 (v1.1.0):** Scaffold `backend/`, Pydantic v2 schemas (`types.ts`), 54-type `registry.py`, and `tokens.py` (5 profiles + WCAG math), verified via `pytest`, `ruff`, and live TS parity tests (`backend/tests/PHASE1_PARITY_REPORT.md`). _(Done)_
 - **Phase 2 (v1.2.0):** Port `primitives.py`, `layouts/` (19 families / 54 types), `animation.py`, and `renderer.py` with golden SVG/HTML parity.
 - **Phase 3 (v1.3.0):** Port `validator.py` (geometry, `customBounds`, contrast, a11y, SVG safety, auto-fix loop).
 - **Phase 4 (v1.4.0):** Port `importers/` (`defusedxml` Draw.io, Mermaid, Excalidraw, PlantUML) and `exporters/` (HTML, SVG, PDF 1.4, JSON, optional `resvg-py` PNG).

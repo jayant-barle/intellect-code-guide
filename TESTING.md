@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.1.0 Python Migration Phase 1)
+
+- Implemented `backend/` foundation (`pyproject.toml`, `app/models/`, `app/diagrams/{registry.py,tokens.py}`, `tests/`).
+- `python -m pytest -v` (in `backend/`): **10/10 tests passing** covering Pydantic v2 schemas, camelCase round-trip serialization, all 54 diagram types, all 19 layout families, all 5 default profiles, WCAG 4.5:1 contrast math, and live cross-language parity against `src/lib/diagram/{types,registry,tokens}.ts` (`backend/tests/PHASE1_PARITY_REPORT.md`).
+- `python -m ruff format --check .` and `python -m ruff check .` (in `backend/`): **0 errors**.
+- Existing TS app (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`): verified passing with zero TS code changes.
+
 ## Verification Summary (v1.0.11 Python Migration Planning)
 
 - Audit and planning only (`PYTHON_MIGRATION_PLAN.md`); no runtime TypeScript or Python code was added or modified.

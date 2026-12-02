@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-03
+
+### Added
+
+- Established Python backend foundation under `backend/` (`pyproject.toml`, `app/models/{diagram.py,profile.py,validation.py}`, `app/diagrams/{registry.py,tokens.py}`) for Phase 1 of `PYTHON_MIGRATION_PLAN.md`.
+- Ported all Pydantic v2 diagram, profile, layout-result, and validation schemas with camelCase JSON wire compatibility, all 54 diagram types across 19 layout families, and all 5 default design profiles with WCAG contrast helpers.
+- Added `backend/tests/` (`10/10` passing via `pytest`, including live TS parity verification) and `backend/tests/PHASE1_PARITY_REPORT.md`.
+
 ## [1.0.11] - 2026-12-03
 
 ### Added
