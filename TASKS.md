@@ -16,9 +16,9 @@
 - [x] Write & run Milestone 2 tests (all 54 types)
 
 ## Milestone 3: Validation Engine & Auto-Fix Cycle
-- [ ] Implement geometry, accessibility, WCAG contrast, and SVG safety checks
-- [ ] Implement automated render-validate-fix cycle
-- [ ] Write & run Milestone 3 tests
+- [x] Implement geometry, accessibility, WCAG contrast, and SVG safety checks
+- [x] Implement automated render-validate-fix cycle
+- [x] Write & run Milestone 3 tests
 
 ## Milestone 4: Import Engine & Export Service
 - [ ] Implement Mermaid, Draw.io, Excalidraw, PlantUML importers

@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- Geometry, WCAG contrast, accessibility, and SVG safety validator (`src/lib/diagram/validator.ts`).
+- Automated `renderAndValidateWithAutoFix` cycle for label overflow and SVG sanitization.
+- Milestone 3 unit tests (`src/lib/diagram/__tests__/milestone3.test.ts`).
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
