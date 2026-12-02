@@ -6,6 +6,10 @@
 npm test
 ```
 
+## Verification Summary (v1.0.3 Draw.io Structural XML Importer)
+
+- `src/lib/diagram/__tests__/drawio-importer.test.ts`: **6/6 test cases passing** covering basic nodes/edges, nested groups/zones, `>` inside attributes, XML entity decoding, HTML/script stripping, `<object>` wrappers, malformed XML errors, dangling edge warnings, empty diagrams, compressed payload rejection, and XXE `DOCTYPE`/`ENTITY` blocking.
+
 ## Verification Summary (v1.0.2 Atomic Cache Hit Increment)
 
 - `src/lib/__tests__/cache-hit.test.ts`: **4/4 mocked unit tests passing** (normal hit, repeated hits, explicit RPC error & null-record handling, and source-level verification that read-then-write `cached.hit_count` was removed). Live PostgreSQL concurrent RPC execution was not run because no live Supabase/Postgres instance is connected in this environment.

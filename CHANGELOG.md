@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-03
+
+### Fixed
+- Replaced regex-based Draw.io XML parsing in `src/lib/diagram/importers.ts` with structural parsing via `fast-xml-parser` (`XMLValidator` + `XMLParser` with `processEntities: false`).
+- Added XXE (`<!DOCTYPE`/`<!ENTITY`) rejection, nested group/zone extraction, `<object>`/`<UserObject>` wrapper support, label HTML/script sanitization, and dangling-edge warnings.
+- Added regression tests in `src/lib/diagram/__tests__/drawio-importer.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
+
 ## [1.0.2] - 2026-12-03
 
 ### Fixed

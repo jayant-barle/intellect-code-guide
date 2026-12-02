@@ -1,3 +1,4 @@
+import { XMLParser, XMLValidator } from "fast-xml-parser";
 import {
   diagramDocumentSchema,
   type DiagramDocument,
@@ -175,66 +176,214 @@ function importMermaid(source: string, title?: string): ImportResult {
   return { ok: true, sourceFormat: "mermaid", preservedSource: source, document: doc, warnings, errors };
 }
 
-function decodeXmlEntities(str: string): string {
-  return str
+function sanitizeDrawioLabel(str: string): string {
+  const xmlDecoded = str
+    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/<[^>]+>/g, " ")
+    .replace(/&apos;|&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+
+  const stripped = xmlDecoded
+    .replace(/<script[\s>][\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s>][\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+
+  return stripped
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+interface RawMxCell {
+  id?: string;
+  value?: string;
+  style?: string;
+  vertex?: string;
+  edge?: string;
+  source?: string;
+  target?: string;
+  parent?: string;
+  x?: number;
+  y?: number;
+}
+
+function asArray<T>(val: T | T[] | undefined): T[] {
+  if (val === undefined || val === null) return [];
+  return Array.isArray(val) ? val : [val];
+}
+
+function collectMxCells(node: unknown, out: RawMxCell[]): void {
+  if (!node || typeof node !== "object") return;
+  const obj = node as Record<string, unknown>;
+
+  for (const cell of asArray(obj["mxCell"] as Record<string, unknown> | Record<string, unknown>[])) {
+    if (!cell || typeof cell !== "object") continue;
+    const geom = cell["mxGeometry"] as Record<string, unknown> | undefined;
+    out.push({
+      id: cell["@_id"] !== undefined ? String(cell["@_id"]) : undefined,
+      value: cell["@_value"] !== undefined ? String(cell["@_value"]) : undefined,
+      style: cell["@_style"] !== undefined ? String(cell["@_style"]) : undefined,
+      vertex: cell["@_vertex"] !== undefined ? String(cell["@_vertex"]) : undefined,
+      edge: cell["@_edge"] !== undefined ? String(cell["@_edge"]) : undefined,
+      source: cell["@_source"] !== undefined ? String(cell["@_source"]) : undefined,
+      target: cell["@_target"] !== undefined ? String(cell["@_target"]) : undefined,
+      parent: cell["@_parent"] !== undefined ? String(cell["@_parent"]) : undefined,
+      x: geom && geom["@_x"] !== undefined ? Number(geom["@_x"]) : undefined,
+      y: geom && geom["@_y"] !== undefined ? Number(geom["@_y"]) : undefined,
+    });
+  }
+
+  for (const wrapperKey of ["object", "UserObject"] as const) {
+    for (const wrapped of asArray(obj[wrapperKey] as Record<string, unknown> | Record<string, unknown>[])) {
+      if (!wrapped || typeof wrapped !== "object") continue;
+      const innerCells: RawMxCell[] = [];
+      collectMxCells(wrapped, innerCells);
+      for (const c of innerCells) {
+        if (!c.id && wrapped["@_id"] !== undefined) c.id = String(wrapped["@_id"]);
+        if (!c.value && wrapped["@_label"] !== undefined) c.value = String(wrapped["@_label"]);
+        out.push(c);
+      }
+    }
+  }
+
+  for (const key of ["mxfile", "diagram", "mxGraphModel", "root"] as const) {
+    for (const child of asArray(obj[key])) {
+      collectMxCells(child, out);
+    }
+  }
 }
 
 function importDrawio(source: string, title?: string): ImportResult {
   const warnings: string[] = [];
   const errors: string[] = [];
-  if (!source.includes("<mxCell") && !source.includes("<mxGraphModel")) {
+  const trimmed = source.trim();
+
+  if (!trimmed) {
+    return { ok: false, sourceFormat: "drawio", preservedSource: source, warnings, errors: ["Draw.io XML input is empty."] };
+  }
+
+  if (/<!DOCTYPE\b|<!ENTITY\b/i.test(trimmed)) {
     return {
       ok: false,
       sourceFormat: "drawio",
       preservedSource: source,
       warnings,
-      errors: ["Invalid Draw.io XML: missing <mxGraphModel> or <mxCell> elements."],
+      errors: ["XML DOCTYPE and ENTITY declarations are disallowed for security (XXE prevention)."],
     };
   }
 
+  const validation = XMLValidator.validate(trimmed);
+  if (validation !== true) {
+    return {
+      ok: false,
+      sourceFormat: "drawio",
+      preservedSource: source,
+      warnings,
+      errors: [`Malformed Draw.io XML (line ${validation.err.line}, col ${validation.err.col}): ${validation.err.msg}`],
+    };
+  }
+
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: "@_",
+    processEntities: false,
+    parseAttributeValue: false,
+    trimValues: false,
+  });
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = parser.parse(trimmed) as Record<string, unknown>;
+  } catch (err) {
+    return {
+      ok: false,
+      sourceFormat: "drawio",
+      preservedSource: source,
+      warnings,
+      errors: [`Failed to parse Draw.io XML: ${err instanceof Error ? err.message : String(err)}`],
+    };
+  }
+
+  const mxfile = parsed["mxfile"] as Record<string, unknown> | undefined;
+  const firstDiagram = mxfile ? (asArray(mxfile["diagram"])[0] as Record<string, unknown> | string | undefined) : undefined;
+  const isCompressed =
+    (typeof firstDiagram === "string" && firstDiagram.trim().length > 0) ||
+    (firstDiagram &&
+      typeof firstDiagram === "object" &&
+      typeof firstDiagram["#text"] === "string" &&
+      firstDiagram["#text"].trim().length > 0 &&
+      !firstDiagram["mxGraphModel"]);
+  if (isCompressed) {
+    return {
+      ok: false,
+      sourceFormat: "drawio",
+      preservedSource: source,
+      warnings,
+      errors: ["Compressed Draw.io <diagram> payloads are not supported; export uncompressed XML."],
+    };
+  }
+
+  const cells: RawMxCell[] = [];
+  collectMxCells(parsed, cells);
+
+  if (cells.length === 0) {
+    return {
+      ok: false,
+      sourceFormat: "drawio",
+      preservedSource: source,
+      warnings,
+      errors: ["Invalid Draw.io XML: no <mxCell> elements found inside <mxGraphModel>/<root>."],
+    };
+  }
+
+  // Identify container/group cells (cells that act as parent for other non-root cells)
+  const parentCounts = new Map<string, number>();
+  for (const c of cells) {
+    if (c.parent && c.parent !== "0" && c.parent !== "1") {
+      parentCounts.set(c.parent, (parentCounts.get(c.parent) ?? 0) + 1);
+    }
+  }
+
+  const zones: DiagramZone[] = [];
+  const zoneIds = new Set<string>();
   const nodes: DiagramNode[] = [];
-  const edges: DiagramEdge[] = [];
-  const cellRegex = /<mxCell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/mxCell>)/gi;
-  let match: RegExpExecArray | null;
+  const nodeIds = new Set<string>();
+  const rawEdges: RawMxCell[] = [];
 
-  const getAttr = (attrs: string, name: string): string | undefined => {
-    const m = attrs.match(new RegExp(`${name}=["']([^"']*)["']`, "i"));
-    return m?.[1];
-  };
-
-  while ((match = cellRegex.exec(source)) !== null) {
-    const attrs = match[1];
-    const id = getAttr(attrs, "id");
+  for (const cell of cells) {
+    const id = cell.id?.trim();
     if (!id || id === "0" || id === "1") continue;
 
-    const isEdge = getAttr(attrs, "edge") === "1";
-    const isVertex = getAttr(attrs, "vertex") === "1";
-    const rawVal = getAttr(attrs, "value") || "";
-    const label = decodeXmlEntities(rawVal);
-    const style = getAttr(attrs, "style") || "";
+    const style = cell.style || "";
+    const label = sanitizeDrawioLabel(cell.value || "");
 
-    if (isEdge) {
-      const from = getAttr(attrs, "source");
-      const to = getAttr(attrs, "target");
-      if (from && to) {
-        edges.push({
-          id,
-          from,
-          to,
-          label: label || undefined,
-          role: "default",
-          style: style.includes("dashed=1") ? "dashed" : "solid",
-        });
-      }
-    } else if (isVertex) {
+    if (cell.edge === "1") {
+      rawEdges.push(cell);
+      continue;
+    }
+
+    const isContainer =
+      (parentCounts.get(id) ?? 0) > 0 || style.includes("swimlane") || style.includes("group");
+
+    if (isContainer && cell.vertex === "1") {
+      zones.push({
+        id,
+        label: label || id,
+        eyebrow: label || id,
+        parentId: cell.parent && cell.parent !== "0" && cell.parent !== "1" ? cell.parent : undefined,
+      });
+      zoneIds.add(id);
+      continue;
+    }
+
+    if (cell.vertex === "1") {
       let kind: NodeKind = inferKindFromLabel(label || id);
       if (style.includes("shape=cylinder")) kind = "database";
       else if (style.includes("rhombus")) kind = "decision";
@@ -244,7 +393,45 @@ function importDrawio(source: string, title?: string): ImportResult {
         id,
         label: label || id,
         kind,
+        zoneId: cell.parent && cell.parent !== "0" && cell.parent !== "1" ? cell.parent : undefined,
+        x: typeof cell.x === "number" && !Number.isNaN(cell.x) ? cell.x : undefined,
+        y: typeof cell.y === "number" && !Number.isNaN(cell.y) ? cell.y : undefined,
       });
+      nodeIds.add(id);
+    }
+  }
+
+  const edges: DiagramEdge[] = [];
+  for (const cell of rawEdges) {
+    const id = cell.id?.trim();
+    const from = cell.source?.trim();
+    const to = cell.target?.trim();
+    const label = sanitizeDrawioLabel(cell.value || "");
+    const style = cell.style || "";
+
+    if (!from || !to) {
+      warnings.push(`Skipped edge "${id || "unknown"}" missing source or target reference.`);
+      continue;
+    }
+    if (!nodeIds.has(from) || !nodeIds.has(to)) {
+      warnings.push(`Edge "${id || `${from}->${to}`}" references missing node(s): ${from} -> ${to}.`);
+      continue;
+    }
+
+    edges.push({
+      id,
+      from,
+      to,
+      label: label || undefined,
+      role: "default",
+      style: style.includes("dashed=1") ? "dashed" : "solid",
+    });
+  }
+
+  // Drop zoneId references that don't match a zone
+  for (const n of nodes) {
+    if (n.zoneId && !zoneIds.has(n.zoneId)) {
+      delete n.zoneId;
     }
   }
 
@@ -262,6 +449,7 @@ function importDrawio(source: string, title?: string): ImportResult {
     type: "architecture",
     title: title || "Imported Draw.io Diagram",
     nodes,
+    zones,
     edges,
   });
 

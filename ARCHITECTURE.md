@@ -19,7 +19,7 @@ To keep the engine modular, portable (browser, SSR, Node CLI, MCP), and free of 
 5. **`layouts/`** — Layout-family generators mapped cleanly across all 54 diagram types (graph/topology, sequence/lifeline, matrix/grid, chart/statistical, hierarchy/tree, timeline/schedule, specialized/axonometric) producing deterministic positioned geometry.
 6. **`renderer.ts`** — Deterministic SVG + Standalone HTML renderer with CSS variables, static-first animation markup, and Block Registry JSON emitter.
 7. **`validator.ts`** — Geometry validator (node overlaps, out-of-bounds, text overflow, diagonal/border-riding connectors, corner ports, crowded edges, intersections, clipped label masks), WCAG contrast checker, accessibility checker, SVG/HTML safety sanitizer, and auto-fix loop.
-8. **`importers/`** — Adapters for Mermaid, Draw.io XML, Excalidraw JSON, and PlantUML into `DiagramDocument` with structured warnings/errors.
+8. **`importers/`** — Adapters for Mermaid, Draw.io XML (structural parsing via `fast-xml-parser` with `processEntities: false` and DOCTYPE/XXE rejection), Excalidraw JSON, and PlantUML into `DiagramDocument` with structured warnings/errors.
 9. **`exporter.ts`** — Export service for Standalone HTML, SVG, PNG (configurable scale), PDF (print-ready / vector), and Block Registry JSON.
 10. **`animation.ts`** — Static-first animation controller (`none`, `reveal`, `step`, `loop`) with `--motion-*` timing tokens and `prefers-reduced-motion` support.
 11. **`ai.server.ts` & `diagram.functions.ts`** — Intent detection, type selection, semantic model synthesis via `ai-gateway.server.ts` + local NLP fallback, plus automated render-validate-fix cycle.
