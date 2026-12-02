@@ -50,7 +50,7 @@ import {
   type DiagramTypeId,
   type SizePreset,
 } from "@/lib/diagram/types";
-import { renderAndValidateWithAutoFix } from "@/lib/diagram/validator";
+import { createDiagramRenderMemo } from "@/lib/diagram/render-memo";
 import type { ImportFormat } from "@/lib/diagram/importers";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +82,7 @@ export function DiagramStudio() {
   const runImport = useMutation({ mutationFn: useServerFn(importDiagramFn) });
 
   const [doc, setDoc] = useState<DiagramDocument>(() => buildSampleDocument("architecture"));
+  const [title, setTitle] = useState<string>(() => doc.title);
   const [profiles, setProfiles] = useState<DesignProfile[]>(DEFAULT_PROFILES);
   const [profile, setProfile] = useState<DesignProfile>(DEFAULT_PROFILES[0]);
   const [savedDiagrams, setSavedDiagrams] = useState<SavedDiagram[]>([]);
@@ -138,14 +139,29 @@ export function DiagramStudio() {
   }, []);
 
   useEffect(() => {
-    setJsonDraft(JSON.stringify(doc, null, 2));
+    setTitle(doc.title);
   }, [doc]);
 
-  // Deterministic render + validation cycle
+  useEffect(() => {
+    if (rightTab === "edit") {
+      setJsonDraft(JSON.stringify({ ...doc, title }, null, 2));
+    }
+  }, [doc, title, rightTab]);
+
+  // Deterministic render + validation cycle memoized by geometry-affecting fields
+  const renderMemo = useMemo(() => createDiagramRenderMemo(), []);
   const { rendered, report, appliedFixes } = useMemo(
-    () => renderAndValidateWithAutoFix(doc, profile),
-    [doc, profile],
+    () => renderMemo.render(doc, profile),
+    [renderMemo, doc, profile],
   );
+
+  const getEffectiveDoc = (): DiagramDocument => (title === doc.title ? doc : { ...doc, title });
+
+  const commitTitle = () => {
+    if (title !== doc.title) {
+      setDoc((prev) => ({ ...prev, title }));
+    }
+  };
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -197,19 +213,21 @@ export function DiagramStudio() {
   };
 
   const handleExport = async (format: ExportFormat) => {
+    const effectiveDoc = getEffectiveDoc();
     try {
       if (format === "png") {
+        const currentRender = renderMemo.render(effectiveDoc, profile).rendered;
         const blob = await renderSvgToPngBlob(
-          rendered.svg,
-          rendered.layout.width,
-          rendered.layout.height,
+          currentRender.svg,
+          currentRender.layout.width,
+          currentRender.layout.height,
           pngScale,
         );
-        triggerDownload(`${doc.type}-${pngScale}x.png`, blob);
+        triggerDownload(`${effectiveDoc.type}-${pngScale}x.png`, blob);
         toast.success(`Exported PNG (${pngScale}x)`);
         return;
       }
-      const res = exportDiagram(doc, profile, format);
+      const res = exportDiagram(effectiveDoc, profile, format);
       const blob =
         typeof res.content === "string"
           ? new Blob([res.content], { type: res.mimeType })
@@ -222,11 +240,12 @@ export function DiagramStudio() {
   };
 
   const handleSaveDiagram = () => {
+    const effectiveDoc = getEffectiveDoc();
     const entry: SavedDiagram = {
-      id: doc.id || `diag-${Date.now()}`,
-      title: doc.title,
+      id: effectiveDoc.id || `diag-${Date.now()}`,
+      title: effectiveDoc.title,
       updatedAt: new Date().toISOString(),
-      document: doc,
+      document: effectiveDoc,
       profileId: profile.id,
     };
     const next = [entry, ...savedDiagrams.filter((d) => d.id !== entry.id)].slice(0, 30);
@@ -663,8 +682,9 @@ export function DiagramStudio() {
                 <div className="rounded-lg border border-border bg-surface p-4">
                   <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2.5">
                     <input
-                      value={doc.title}
-                      onChange={(e) => setDoc({ ...doc, title: e.target.value })}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      onBlur={commitTitle}
                       className="flex-1 bg-transparent font-mono text-sm font-semibold text-foreground focus:outline-none"
                       aria-label="Diagram title"
                     />

@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.0.10 Diagram Studio Title Render Optimization)
+
+- Added `src/lib/diagram/__tests__/render-memo.test.ts` (**4/4 tests passing**) verifying `createDiagramRenderMemo` keeps layout/validation execution count at `1` across 10 title keystrokes on `architecture` diagrams while updating `<title>`, `aria-label`, and `blockRegistry.title`, recomputes on `loop` title changes and on `nodes`/`edges`/profile dimension or theme changes, and preserves updated titles across `html`, `svg`, `json`, and `pdf` exports.
+- `npm test`: **74/74 tests passing** across 21 suites; `npm run lint`: **0 errors**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.0.9 Custom SVG Geometry Validation)
 
 - Added `src/lib/diagram/__tests__/custom-geometry-validation.test.ts` (**5/5 tests passing**) covering `bar`, `line`, `radar`, `polar`, `heatmap`, `treemap`, and `packet-structure` `customBounds` validation, out-of-bounds, label overlaps, decorative-shape non-false-positives, dense bar chart collisions, and container text overflow.

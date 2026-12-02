@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.10] - 2026-12-03
+
+### Changed
+
+- Added `createDiagramRenderMemo` in `src/lib/diagram/render-memo.ts` to cache `renderAndValidateWithAutoFix` by geometry-affecting fields and patch `<title>`, `aria-label`, and `blockRegistry.title` in O(1) for title-only changes (except `loop`, where `title` is rendered in the central hub).
+- Updated `src/components/DiagramStudio.tsx` to isolate live `title` input state from `doc`, commit title changes on blur/save/export, and restrict JSON draft serialization to when the JSON edit tab is active.
+- Added regression tests in `src/lib/diagram/__tests__/render-memo.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
+
 ## [1.0.9] - 2026-12-03
 
 ### Added
