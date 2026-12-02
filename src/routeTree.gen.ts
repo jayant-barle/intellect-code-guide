@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyzerRouteImport } from './routes/analyzer'
+import { Route as DiagramsRouteImport } from './routes/diagrams'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as OptimizerRouteImport } from './routes/optimizer'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AnalyzerRoute = AnalyzerRouteImport.update({
   id: '/analyzer',
   path: '/analyzer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiagramsRoute = DiagramsRouteImport.update({
+  id: '/diagrams',
+  path: '/diagrams',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRoute = HistoryRouteImport.update({
@@ -56,6 +62,7 @@ const TestGeneratorRoute = TestGeneratorRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analyzer': typeof AnalyzerRoute
+  '/diagrams': typeof DiagramsRoute
   '/history': typeof HistoryRoute
   '/optimizer': typeof OptimizerRoute
   '/review': typeof ReviewRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analyzer': typeof AnalyzerRoute
+  '/diagrams': typeof DiagramsRoute
   '/history': typeof HistoryRoute
   '/optimizer': typeof OptimizerRoute
   '/review': typeof ReviewRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analyzer': typeof AnalyzerRoute
+  '/diagrams': typeof DiagramsRoute
   '/history': typeof HistoryRoute
   '/optimizer': typeof OptimizerRoute
   '/review': typeof ReviewRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/analyzer'
+    | '/diagrams'
     | '/history'
     | '/optimizer'
     | '/review'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/analyzer'
+    | '/diagrams'
     | '/history'
     | '/optimizer'
     | '/review'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/analyzer'
+    | '/diagrams'
     | '/history'
     | '/optimizer'
     | '/review'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyzerRoute: typeof AnalyzerRoute
+  DiagramsRoute: typeof DiagramsRoute
   HistoryRoute: typeof HistoryRoute
   OptimizerRoute: typeof OptimizerRoute
   ReviewRoute: typeof ReviewRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/analyzer'
       fullPath: '/analyzer'
       preLoaderRoute: typeof AnalyzerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagrams': {
+      id: '/diagrams'
+      path: '/diagrams'
+      fullPath: '/diagrams'
+      preLoaderRoute: typeof DiagramsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyzerRoute: AnalyzerRoute,
+  DiagramsRoute: DiagramsRoute,
   HistoryRoute: HistoryRoute,
   OptimizerRoute: OptimizerRoute,
   ReviewRoute: ReviewRoute,

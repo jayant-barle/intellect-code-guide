@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-03
+
+### Added
+- Native PyLens Diagram Studio (`src/components/DiagramStudio.tsx`, `src/routes/diagrams.tsx`) at `/diagrams`.
+- Sidebar navigation entry in `src/components/AppSidebar.tsx` and "Open in Diagram Studio" handoff in `src/components/ApiResultView.tsx`.
+- Full UI controls: NL prompt, 54-type selector, design system & saved profiles, 4-format import, live validation panel, animation mode selector, saved diagrams manager, and HTML/SVG/PNG/PDF/JSON exports.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added

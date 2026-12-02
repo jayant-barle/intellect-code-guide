@@ -5,6 +5,7 @@ import {
   GitCompare,
   History,
   Home,
+  Network,
   Settings,
   Zap,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const items = [
   { title: "Test Generator", url: "/test-generator", icon: FlaskConical },
   { title: "Optimizer", url: "/optimizer", icon: Zap },
   { title: "Codebase Analyzer", url: "/analyzer", icon: FolderSearch },
+  { title: "Diagram Studio", url: "/diagrams", icon: Network },
   { title: "History", url: "/history", icon: History },
   { title: "Settings", url: "/settings", icon: Settings },
 ] as const;

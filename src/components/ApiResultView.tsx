@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   Bug,
@@ -8,11 +9,14 @@ import {
   Database,
   Download,
   GitBranch,
+  Network,
   Sparkles,
   Undo2,
   Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
+
+import { MERMAID_HANDOFF_KEY } from "@/components/DiagramStudio";
 
 import { MermaidChart } from "@/components/MermaidChart";
 import { QualityScoreView } from "@/components/QualityScoreView";
@@ -173,6 +177,16 @@ function Empty({ children }: { children: string }) {
 
 function FlowchartView({ chart }: { chart: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  const openInStudio = () => {
+    try {
+      window.localStorage.setItem(MERMAID_HANDOFF_KEY, chart);
+    } catch {
+      // ignore
+    }
+    navigate({ to: "/diagrams" });
+  };
 
   const downloadSvg = () => {
     const svg = containerRef.current?.querySelector("svg");
@@ -197,6 +211,16 @@ function FlowchartView({ chart }: { chart: string }) {
   return (
     <div className="flex flex-col gap-3">
       <ExportBar title="control flow">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={openInStudio}
+          className="h-8 gap-1.5 font-mono text-[11px]"
+        >
+          <Network className="size-3.5" />
+          Open in Diagram Studio
+        </Button>
         <Button
           type="button"
           size="sm"

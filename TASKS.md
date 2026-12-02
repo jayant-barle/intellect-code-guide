@@ -31,9 +31,9 @@
 - [x] Write & run Milestone 5 tests
 
 ## Milestone 6: Native Pylens UI Workspace Integration
-- [ ] Create `/diagrams` route and update `AppSidebar.tsx`
-- [ ] Build interactive Diagram Studio components
-- [ ] Verify production build & UI behavior
+- [x] Create `/diagrams` route and update `AppSidebar.tsx`
+- [x] Build interactive Diagram Studio components
+- [x] Verify production build & UI behavior
 
 ## Milestone 7: Developer/Agent CLI, MCP & Final Verification
 - [ ] Implement CLI & MCP tools with path safety
