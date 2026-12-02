@@ -51,6 +51,13 @@ import {
   type SizePreset,
 } from "@/lib/diagram/types";
 import { createDiagramRenderMemo } from "@/lib/diagram/render-memo";
+import {
+  exportDiagramViaPython,
+  fetchDesignProfiles,
+  generateDiagramViaPython,
+  importDiagramViaPython,
+  isPythonDiagramsEnabled,
+} from "@/lib/diagram/python-api";
 import type { ImportFormat } from "@/lib/diagram/importers";
 import { cn } from "@/lib/utils";
 
@@ -115,6 +122,16 @@ export function DiagramStudio() {
       if (rawProfiles) {
         const parsed = JSON.parse(rawProfiles) as DesignProfile[];
         if (Array.isArray(parsed) && parsed.length > 0) setProfiles(parsed);
+      } else if (isPythonDiagramsEnabled()) {
+        fetchDesignProfiles()
+          .then((res) => {
+            if (Array.isArray(res.profiles) && res.profiles.length > 0) {
+              setProfiles(res.profiles);
+            }
+          })
+          .catch(() => {
+            // Safe fallback to bundled DEFAULT_PROFILES when backend is unavailable
+          });
       }
 
       const handoff = window.localStorage.getItem(MERMAID_HANDOFF_KEY);
@@ -169,13 +186,14 @@ export function DiagramStudio() {
       return;
     }
     try {
-      const res = await runGenerate.mutateAsync({
-        data: {
-          prompt: prompt.trim(),
-          preferredType: autoSelectType ? undefined : doc.type,
-          profile,
-        },
-      });
+      const payload = {
+        prompt: prompt.trim(),
+        preferredType: autoSelectType ? undefined : doc.type,
+        profile,
+      };
+      const res = isPythonDiagramsEnabled()
+        ? await generateDiagramViaPython(payload)
+        : await runGenerate.mutateAsync({ data: payload });
       setDoc(res.document);
       setRightTab("preview");
       toast.success(
@@ -190,19 +208,21 @@ export function DiagramStudio() {
     setImportErrors([]);
     setImportWarnings([]);
     try {
-      const res = await runImport.mutateAsync({
-        data: {
-          format: importFormat,
-          source: importSource,
-          profile,
-        },
-      });
+      const payload = {
+        format: importFormat,
+        source: importSource,
+        profile,
+      };
+      const res = isPythonDiagramsEnabled()
+        ? await importDiagramViaPython(payload)
+        : await runImport.mutateAsync({ data: payload });
       if (!res.ok) {
-        setImportErrors(res.errors);
+        setImportErrors(res.errors ?? []);
         setImportWarnings(res.warnings);
         toast.error("Import failed — see error details");
         return;
       }
+      if (!res.document) return;
       setImportWarnings(res.warnings);
       setDoc(res.document);
       setRightTab("preview");
@@ -227,7 +247,9 @@ export function DiagramStudio() {
         toast.success(`Exported PNG (${pngScale}x)`);
         return;
       }
-      const res = exportDiagram(effectiveDoc, profile, format);
+      const res = isPythonDiagramsEnabled()
+        ? await exportDiagramViaPython(effectiveDoc, profile, format)
+        : exportDiagram(effectiveDoc, profile, format);
       const blob =
         typeof res.content === "string"
           ? new Blob([res.content], { type: res.mimeType })

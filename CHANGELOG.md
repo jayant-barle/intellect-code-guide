@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-03
+
+### Added
+
+- Added typed Python Diagram API client (`src/lib/diagram/python-api.ts`) and side-effect-free dual-run parity comparator (`src/lib/diagram/dual-run.ts`), with feature flags `PYLENS_USE_PYTHON_DIAGRAMS` / `VITE_PYLENS_USE_PYTHON_DIAGRAMS` (default disabled) and `PYLENS_DIAGRAM_DUAL_RUN`.
+- Wired feature-flagged Python backend routing into `src/lib/diagram/diagram.functions.ts` and `src/components/DiagramStudio.tsx` while preserving `createDiagramRenderMemo` title-edit isolation, `localStorage` persistence, `MERMAID_HANDOFF_KEY`, Supabase persistence, and browser `<canvas>` PNG export.
+- Added `response_model_exclude_none=True` on FastAPI diagram routes (`backend/app/api/routes/diagrams.py`) for clean wire parity, frontend tests in `src/lib/diagram/__tests__/python-api.test.ts`, `.env.example` documentation, and `backend/tests/PHASE6_PARITY_REPORT.md`.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

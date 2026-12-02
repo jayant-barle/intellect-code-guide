@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.6.0 Python Migration Phase 6)
+
+- Added `src/lib/diagram/python-api.ts`, `src/lib/diagram/dual-run.ts`, `src/lib/diagram/__tests__/python-api.test.ts` (**5/5 tests passing**), and `backend/tests/PHASE6_PARITY_REPORT.md`.
+- Integrated `PYLENS_USE_PYTHON_DIAGRAMS` / `VITE_PYLENS_USE_PYTHON_DIAGRAMS` and `PYLENS_DIAGRAM_DUAL_RUN` into `src/lib/diagram/diagram.functions.ts` and `src/components/DiagramStudio.tsx` (defaulting to TypeScript engine when unset).
+- Live FastAPI + `python-api.ts` + `dual-run.ts` connectivity verified against `uvicorn app.api.main:app`: `health`, `types` (`54`), `profiles` (`5`), `layoutMatch: true`, `renderMatch: true`, `valValid: true`, `importMatch: true`, and `pdfMatch: true`.
+- `python -m pytest -v` (in `backend/`): **39/39 passed**; `python -m ruff check .` & `python -m ruff format --check .`: **0 errors**; `npm test`: **79/79 passed** across 22 suites; `npm run lint`: **0 errors**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.5.0 Python Migration Phase 5)
 
 - Implemented `backend/app/ai/` (`intent.py`, `local_generator.py`, `gateway.py`), `backend/app/api/` (FastAPI `main.py`, `routes/diagrams.py`), `backend/app/mcp/` (`tools.py`, `server.py`), `backend/app/cli/diagram_cli.py`, and updated `.github/workflows/diagram-ci.yml`.

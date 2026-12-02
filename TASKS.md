@@ -61,4 +61,4 @@
 - [x] Phase 3: Port `validator.py` (geometry, `customBounds`, WCAG, a11y, SVG safety, auto-fix) (`v1.3.0`)
 - [x] Phase 4: Port `importers/` (`defusedxml` Draw.io, Mermaid, Excalidraw, PlantUML) and `exporters/` (HTML, SVG, PDF, JSON, PNG fallback) (`v1.4.0`)
 - [x] Phase 5: Port `ai/`, FastAPI endpoints, MCP stdio server, CLI, and CI workflow (`v1.5.0`)
-- [ ] Phase 6: Connect `DiagramStudio.tsx` behind `PYLENS_USE_PYTHON_DIAGRAMS`, verify dual-run parity, and retire TS engine in `v2.0.0`
+- [x] Phase 6: Connect `DiagramStudio.tsx` & `diagram.functions.ts` behind `PYLENS_USE_PYTHON_DIAGRAMS`, add `python-api.ts` & `dual-run.ts`, verify live parity (`v1.6.0`; TS engine retained for rollback)

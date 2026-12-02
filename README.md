@@ -28,6 +28,7 @@ npm run dev
 
 - `LOVABLE_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`: Enables AI Gateway model generation (`google/gemini-3.6-flash`). Without a key, PyLens automatically uses its deterministic local analysis and diagram engines.
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`: Enables Supabase analysis caching.
+- `PYLENS_USE_PYTHON_DIAGRAMS` / `VITE_PYLENS_USE_PYTHON_DIAGRAMS` (default `0`): Set to `1` with `PYLENS_PYTHON_API_URL` / `VITE_PYLENS_API_URL` (e.g. `http://127.0.0.1:8000`) to route Diagram Studio and server functions to the FastAPI backend in `backend/`. Set back to `0` for instant rollback to the TypeScript engine.
 
 ## Usage & Verification Commands
 

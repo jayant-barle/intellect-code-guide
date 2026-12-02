@@ -116,7 +116,12 @@ class ProfilesListResponse(CamelModel):
     detail_budgets: dict[str, dict[str, int | bool]]
 
 
-@router.get("/types", response_model=TypesListResponse, response_model_by_alias=True)
+@router.get(
+    "/types",
+    response_model=TypesListResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def list_types(
     category: Annotated[DiagramCategory | None, Query()] = None,
     q: Annotated[str | None, Query()] = None,
@@ -127,7 +132,12 @@ def list_types(
     return TypesListResponse(types=items, total=len(items))
 
 
-@router.get("/profiles", response_model=ProfilesListResponse, response_model_by_alias=True)
+@router.get(
+    "/profiles",
+    response_model=ProfilesListResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def list_profiles() -> ProfilesListResponse:
     return ProfilesListResponse(
         profiles=DEFAULT_PROFILES,
@@ -136,7 +146,12 @@ def list_profiles() -> ProfilesListResponse:
     )
 
 
-@router.post("/generate", response_model=GenerateResponse, response_model_by_alias=True)
+@router.post(
+    "/generate",
+    response_model=GenerateResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 async def generate_diagram_endpoint(req: GenerateRequest) -> GenerateResponse:
     res = await generate_diagram_from_prompt(
         req.prompt,
@@ -155,14 +170,24 @@ async def generate_diagram_endpoint(req: GenerateRequest) -> GenerateResponse:
     )
 
 
-@router.post("/layout", response_model=LayoutResult, response_model_by_alias=True)
+@router.post(
+    "/layout",
+    response_model=LayoutResult,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def layout_diagram_endpoint(req: RenderRequest) -> LayoutResult:
     prof = req.profile if req.profile is not None else DEFAULT_PROFILES[0]
     tokens = resolve_tokens(prof)
     return compute_diagram_layout(req.document, prof, tokens, DEFAULT_TYPOGRAPHY)
 
 
-@router.post("/render", response_model=RenderResponse, response_model_by_alias=True)
+@router.post(
+    "/render",
+    response_model=RenderResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def render_diagram_endpoint(req: RenderRequest) -> RenderResponse:
     prof = req.profile if req.profile is not None else DEFAULT_PROFILES[0]
     res = render_and_validate_with_auto_fix(req.document, prof)
@@ -175,19 +200,34 @@ def render_diagram_endpoint(req: RenderRequest) -> RenderResponse:
     )
 
 
-@router.post("/validate", response_model=ValidationReport, response_model_by_alias=True)
+@router.post(
+    "/validate",
+    response_model=ValidationReport,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def validate_diagram_endpoint(req: RenderRequest) -> ValidationReport:
     prof = req.profile if req.profile is not None else DEFAULT_PROFILES[0]
     rendered = render_diagram(req.document, prof)
     return validate_diagram(rendered, req.document, prof)
 
 
-@router.post("/autofix", response_model=RenderResponse, response_model_by_alias=True)
+@router.post(
+    "/autofix",
+    response_model=RenderResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def autofix_diagram_endpoint(req: RenderRequest) -> RenderResponse:
     return render_diagram_endpoint(req)
 
 
-@router.post("/import", response_model=ImportApiResponse, response_model_by_alias=True)
+@router.post(
+    "/import",
+    response_model=ImportApiResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def import_diagram_endpoint(req: ImportRequest) -> ImportApiResponse:
     imported = import_diagram(req.format, req.source, req.title)
     if not imported.ok or imported.document is None:
@@ -214,7 +254,12 @@ def import_diagram_endpoint(req: ImportRequest) -> ImportApiResponse:
     )
 
 
-@router.post("/export", response_model=ExportApiResponse, response_model_by_alias=True)
+@router.post(
+    "/export",
+    response_model=ExportApiResponse,
+    response_model_by_alias=True,
+    response_model_exclude_none=True,
+)
 def export_diagram_endpoint(req: ExportRequest) -> ExportApiResponse:
     prof = req.profile if req.profile is not None else DEFAULT_PROFILES[0]
     res = export_diagram(req.document, prof, req.format)
