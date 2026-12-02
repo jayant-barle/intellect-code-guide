@@ -2,6 +2,12 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-03
+
+### Fixed
+- Replaced read-then-write `analyses.hit_count` increment in `src/lib/analyze.functions.ts` with atomic PostgreSQL RPC `public.increment_analysis_hit(target_id UUID)` (`drizzle/migrations/0001_atomic_increment_analysis_hit.sql`) via `src/lib/cache-hit.server.ts`.
+- Added unit tests in `src/lib/__tests__/cache-hit.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

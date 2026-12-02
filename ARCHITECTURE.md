@@ -6,7 +6,7 @@ PyLens is a **TanStack Start** full-stack TypeScript application:
 - **Frontend:** React 19, Tailwind CSS v4, Radix UI / shadcn/ui, TanStack Router (`src/routes/`), TanStack Query.
 - **Server:** TanStack Start `createServerFn` (`src/lib/*.functions.ts` → `src/lib/*.server.ts`), Nitro server build.
 - **AI Provider:** `src/lib/ai-gateway.server.ts` (`@ai-sdk/openai-compatible` + `ai` SDK) with local deterministic fallback.
-- **Persistence:** Supabase (`src/integrations/supabase/client.server.ts`) with local/server fallback when offline.
+- **Persistence:** Supabase (`src/integrations/supabase/client.server.ts`) with local/server fallback when offline. Cache hit counts on `public.analyses` are incremented atomically via the PostgreSQL RPC `public.increment_analysis_hit(target_id UUID)` (`hit_count = COALESCE(hit_count, 0) + 1`, restricted to `service_role`) called from `recordCacheHit` in `src/lib/cache-hit.server.ts`.
 
 ## 2. Logical Responsibilities (`src/lib/diagram/`)
 

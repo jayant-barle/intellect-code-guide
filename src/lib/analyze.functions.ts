@@ -27,22 +27,13 @@ export const analyzeCode = createServerFn({ method: "POST" })
     try {
       const { data: cached } = await supabaseAdmin
         .from("analyses")
-        .select("id, result, hit_count")
+        .select("id, result")
         .eq("code_hash", codeHash)
         .maybeSingle();
 
       if (cached?.result) {
-        try {
-          await supabaseAdmin
-            .from("analyses")
-            .update({
-              hit_count: (cached.hit_count ?? 1) + 1,
-              last_used_at: new Date().toISOString(),
-            })
-            .eq("id", cached.id);
-        } catch {
-          // ignore background hit_count increment error
-        }
+        const { recordCacheHit } = await import("@/lib/cache-hit.server");
+        await recordCacheHit(supabaseAdmin, cached.id);
         return { result: cached.result as AnalyzeResponse, cached: true };
       }
     } catch (err) {
