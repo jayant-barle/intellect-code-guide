@@ -1,0 +1,40 @@
+# PyLens Diagram Design Engine — Architecture
+
+## 1. Host Application Integration
+
+PyLens is a **TanStack Start** full-stack TypeScript application:
+- **Frontend:** React 19, Tailwind CSS v4, Radix UI / shadcn/ui, TanStack Router (`src/routes/`), TanStack Query.
+- **Server:** TanStack Start `createServerFn` (`src/lib/*.functions.ts` → `src/lib/*.server.ts`), Nitro server build.
+- **AI Provider:** `src/lib/ai-gateway.server.ts` (`@ai-sdk/openai-compatible` + `ai` SDK) with local deterministic fallback.
+- **Persistence:** Supabase (`src/integrations/supabase/client.server.ts`) with local/server fallback when offline.
+
+## 2. Logical Responsibilities (`src/lib/diagram/`)
+
+To keep the engine modular, portable (browser, SSR, Node CLI, MCP), and free of duplicated logic, responsibilities are organized under `src/lib/diagram/`:
+
+1. **`types.ts`** — Zod-validated semantic model (`DiagramDocument`), 54 diagram type IDs, nodes, zones, edges, datasets, timelines, matrices, bitfields, animation config, design profiles, validation findings, and block registry JSON.
+2. **`registry.ts`** — Single source of truth for all 54 diagram types: metadata, category, layout family, complexity budget, semantic pattern triggers, and sample presets.
+3. **`tokens.ts`** — Design token engine: semantic color roles (`paper`, `paper-2`, `ink`, `ink-strong`, `muted`, `soft`, `rule`, `rule-solid`, `accent`, `accent-tint`, `link`), series palette, PyLens Neon & Editorial skins, light/dark themes, typography, geometry constants, and profile storage.
+4. **`primitives.ts`** — Shared SVG primitives: orthogonal rounded connector router (`r=8`/`r=6`), bridge/hop crossing calculator, attach-point fanner, label mask generator, semantic node boxes, zone containers, and inline SVG icons (`database`, `api`, `user`, `server`, `external`, `queue`, `cache`, `shield`, etc.).
+5. **`layouts/`** — Layout-family generators mapped cleanly across all 54 diagram types (graph/topology, sequence/lifeline, matrix/grid, chart/statistical, hierarchy/tree, timeline/schedule, specialized/axonometric) producing deterministic positioned geometry.
+6. **`renderer.ts`** — Deterministic SVG + Standalone HTML renderer with CSS variables, static-first animation markup, and Block Registry JSON emitter.
+7. **`validator.ts`** — Geometry validator (node overlaps, out-of-bounds, text overflow, diagonal/border-riding connectors, corner ports, crowded edges, intersections, clipped label masks), WCAG contrast checker, accessibility checker, SVG/HTML safety sanitizer, and auto-fix loop.
+8. **`importers/`** — Adapters for Mermaid, Draw.io XML, Excalidraw JSON, and PlantUML into `DiagramDocument` with structured warnings/errors.
+9. **`exporter.ts`** — Export service for Standalone HTML, SVG, PNG (configurable scale), PDF (print-ready / vector), and Block Registry JSON.
+10. **`animation.ts`** — Static-first animation controller (`none`, `reveal`, `step`, `loop`) with `--motion-*` timing tokens and `prefers-reduced-motion` support.
+11. **`ai.server.ts` & `diagram.functions.ts`** — Intent detection, type selection, semantic model synthesis via `ai-gateway.server.ts` + local NLP fallback, plus automated render-validate-fix cycle.
+12. **`cli/` & `mcp-server.ts`** — Safe-path developer CLI and MCP server exposing `diagram_check`, `diagram_render`, `diagram_export`, and `diagram_doctor`.
+
+## 3. Deterministic Rendering Contract
+
+```
+User Prompt / Import
+  → Intent & Semantic Model (Zod-validated JSON)
+  → Layout Family Generator (deterministic coordinates)
+  → SVG/HTML Renderer (CSS tokens + shared primitives)
+  → Validation Engine (geometry + WCAG + SVG safety)
+  → Auto-Fix Pass (if findings exist)
+  → Interactive Preview / Export
+```
+
+The LLM never emits raw unvalidated SVG/HTML; it produces structured `DiagramDocument` JSON, and the deterministic engine handles geometry, connectors, tokens, and safety.
