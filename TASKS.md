@@ -9,11 +9,11 @@
 - [x] Write & run Milestone 1 unit tests
 
 ## Milestone 2: Shared Primitives, 54-Type Layout Engine & Renderer
-- [ ] Implement `src/lib/diagram/primitives.ts` (orthogonal connectors, icons, masks, nodes)
-- [ ] Implement layout-family generators for all 54 types
-- [ ] Implement `src/lib/diagram/animation.ts`
-- [ ] Implement `src/lib/diagram/renderer.ts`
-- [ ] Write & run Milestone 2 tests (all 54 types)
+- [x] Implement `src/lib/diagram/primitives.ts` (orthogonal connectors, icons, masks, nodes)
+- [x] Implement layout-family generators for all 54 types
+- [x] Implement `src/lib/diagram/animation.ts`
+- [x] Implement `src/lib/diagram/renderer.ts`
+- [x] Write & run Milestone 2 tests (all 54 types)
 
 ## Milestone 3: Validation Engine & Auto-Fix Cycle
 - [ ] Implement geometry, accessibility, WCAG contrast, and SVG safety checks

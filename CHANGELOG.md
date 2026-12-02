@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- Shared SVG primitives (`src/lib/diagram/primitives.ts`): orthogonal rounded connector router, attach-point fanner, label masks, semantic icons, and node/zone primitives.
+- Deterministic layout-family engine (`src/lib/diagram/layouts.ts`) covering all 54 diagram types with sample presets.
+- Static-first optional animation service (`src/lib/diagram/animation.ts`) with `none`, `reveal`, `step`, and `loop` modes and `prefers-reduced-motion` support.
+- SVG + Standalone HTML + Block Registry JSON renderer (`src/lib/diagram/renderer.ts`) and Milestone 2 tests.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
