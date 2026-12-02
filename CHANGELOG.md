@@ -2,6 +2,11 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] - 2026-12-03
+
+### Fixed
+- Added `"endOfLine": "auto"` to `.prettierrc` so Windows CRLF checkouts do not trigger false `prettier/prettier` line-ending errors in `npm run lint`.
+
 ## [1.0.4] - 2026-12-03
 
 ### Removed

@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.0.5 ESLint / Prettier CRLF Fix)
+
+- Added `"endOfLine": "auto"` to `.prettierrc` to resolve Windows `core.autocrlf = true` CRLF conflicts without reformatting unrelated source files or disabling `prettier/prettier`.
+- `npm run lint` dropped from **13,092 problems (13,083 errors, 9 warnings)** to **775 problems (766 errors, 9 warnings)** — eliminating ~12,317 CRLF-only errors. Remaining 766 errors are pre-existing formatting/ESLint issues across untouched files.
+
 ## Verification Summary (v1.0.4 Dead Code Removal)
 
 - Confirmed zero references across the repository to `analysis.functions.ts`, `analysis.server.ts`, `AnalysisResultView.tsx`, and `TabMockContent.tsx` before deletion.
