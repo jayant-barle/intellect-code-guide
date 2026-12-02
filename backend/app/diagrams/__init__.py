@@ -5,6 +5,17 @@ from app.diagrams.animation import (
     build_animation_script,
     build_animation_styles,
 )
+from app.diagrams.exporters import (
+    ExportFormat,
+    ExportResult,
+    build_vector_pdf_bytes,
+    export_diagram,
+)
+from app.diagrams.importers import (
+    ImportFormat,
+    ImportResult,
+    import_diagram,
+)
 from app.diagrams.layouts import (
     build_block_registry,
     build_sample_document,
@@ -73,7 +84,11 @@ __all__ = [
     "DIAGRAM_TYPE_REGISTRY",
     "EDITORIAL_DARK_TOKENS",
     "EDITORIAL_LIGHT_TOKENS",
+    "ExportFormat",
+    "ExportResult",
     "GEOMETRY_RULES",
+    "ImportFormat",
+    "ImportResult",
     "PYLENS_DARK_TOKENS",
     "PYLENS_LIGHT_TOKENS",
     "RGBA",
@@ -89,6 +104,7 @@ __all__ = [
     "build_animation_styles",
     "build_block_registry",
     "build_sample_document",
+    "build_vector_pdf_bytes",
     "composite_over",
     "compute_diagram_layout",
     "compute_orthogonal_path",
@@ -96,10 +112,12 @@ __all__ = [
     "ensure_contrast_accent",
     "escape_xml",
     "estimate_text_width",
+    "export_diagram",
     "fan_attach_point",
     "get_default_profile",
     "get_diagram_type",
     "get_layout_family_for_type",
+    "import_diagram",
     "list_diagram_types_by_category",
     "parse_color",
     "parse_design_profile",

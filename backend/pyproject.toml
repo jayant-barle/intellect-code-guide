@@ -1,10 +1,11 @@
 [project]
 name = "pylens-diagram-backend"
-version = "1.1.0"
-description = "Python backend foundation for the PyLens Diagram Design Engine"
+version = "1.4.0"
+description = "Python backend for the PyLens Diagram Design Engine"
 requires-python = ">=3.12,<3.15"
 dependencies = [
   "pydantic>=2.7.0",
+  "defusedxml>=0.7.1",
 ]
 
 [project.optional-dependencies]

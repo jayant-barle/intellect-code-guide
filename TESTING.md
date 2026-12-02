@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.4.0 Python Migration Phase 4)
+
+- Implemented `backend/app/diagrams/importers/` (`mermaid.py`, `drawio.py` with `defusedxml` + XXE rejection, `excalidraw.py`, `plantuml.py`, `common.py`, `__init__.py`) and `backend/app/diagrams/exporters/` (`pdf.py`, `__init__.py`).
+- `python -m pytest -v` (in `backend/`): **33/33 tests passing** (`1.02s`), including `test_importers.py`, `test_exporters.py`, and `test_phase4_ts_parity.py` verifying byte-for-byte parity on all 4 importers and all 5 export formats (`html`, `svg`, `json`, `pdf`, `png` fallback) against `src/lib/diagram/{importers,exporter}.ts`.
+- `python -m ruff check .` and `python -m ruff format --check .` (in `backend/`): **0 errors** across 38 files.
+- Existing TS app (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`): verified passing with zero TS code changes.
+
 ## Verification Summary (v1.3.0 Python Migration Phase 3)
 
 - Implemented `backend/app/diagrams/validator.py` (`sanitize_svg_safety`, `validate_diagram`, `render_and_validate_with_auto_fix`, `validate_raw_geometry`).

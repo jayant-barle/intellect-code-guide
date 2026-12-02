@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-03
+
+### Added
+
+- Ported Mermaid, Draw.io XML (`defusedxml` + DOCTYPE/XXE rejection), Excalidraw JSON, and PlantUML importers into `backend/app/diagrams/importers/`.
+- Ported Standalone HTML, SVG, Block Registry JSON, minimal PDF 1.4 (`build_vector_pdf_bytes`), and PNG fallback exporters into `backend/app/diagrams/exporters/`.
+- Added `defusedxml>=0.7.1` to `backend/pyproject.toml` and Phase 4 tests in `backend/tests/{test_importers.py,test_exporters.py,test_phase4_ts_parity.py}`.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added
