@@ -1,4 +1,7 @@
 import type { AnalyzeResponse } from "@/lib/api-analysis";
+import { parseJsonResponse } from "./json-parser.server.ts";
+
+export { parseJsonResponse };
 
 export function buildAnalysisPrompt(pythonCode: string) {
   return `Analyse the following Python code and respond with STRICT JSON only (no markdown fences) using exactly these six keys:
@@ -47,21 +50,6 @@ ANALYSIS GUIDELINES:
 \`\`\`python
 ${pythonCode}
 \`\`\``;
-}
-
-export function parseJsonResponse(text: string) {
-  const cleaned = text
-    .replace(/^\s*```(?:json)?/i, "")
-    .replace(/```\s*$/, "")
-    .trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    if (start === -1 || end <= start) throw new Error("Model returned non-JSON output");
-    return JSON.parse(cleaned.slice(start, end + 1));
-  }
 }
 
 export async function hashCode(code: string) {

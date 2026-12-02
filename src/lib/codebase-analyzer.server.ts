@@ -1886,11 +1886,8 @@ Provide a concise, grounded architectural evaluation in JSON format:
         system: "You are a principal software architect. Respond with strict JSON only.",
         prompt,
       });
-      const cleaned = text
-        .replace(/^\s*```(?:json)?/i, "")
-        .replace(/```\s*$/, "")
-        .trim();
-      return JSON.parse(cleaned);
+      const { parseJsonResponse } = await import("./json-parser.server.ts");
+      return parseJsonResponse<CodebaseAnalysisResult["aiSummary"]>(text);
     }
   } catch {
     // Deterministic fallback if AI is unavailable or offline

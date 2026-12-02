@@ -690,11 +690,12 @@ export async function generateUnitTests(
       prompt: buildAiTestGenPrompt(code, astAnalysis),
     });
 
-    const cleaned = text
-      .replace(/^\s*```(?:json)?/i, "")
-      .replace(/```\s*$/, "")
-      .trim();
-    const parsed = JSON.parse(cleaned);
+    const { parseJsonResponse } = await import("./json-parser.server.ts");
+    const parsed = parseJsonResponse<{
+      test_cases?: Array<Record<string, string>>;
+      pytest_code?: string;
+      summary?: string;
+    }>(text);
 
     const testCases: TestCaseItem[] = (parsed.test_cases || []).map(
       (tc: Record<string, string>, index: number) => ({

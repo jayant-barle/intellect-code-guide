@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.0.8 Centralized AI JSON Parser)
+
+- Added `src/lib/__tests__/json-parser.test.ts` (**6/6 tests passing**) covering plain JSON, markdown-fenced JSON, `json`-tagged fences, prose-wrapped JSON, malformed/empty output errors, and `analyze-run.server.ts` re-export compatibility.
+- `npm test`: **65/65 tests passing** across 19 suites; `npm run lint`: **0 errors**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.0.7 Python Server Module Regression Tests)
 
 - Added regression suites for all five Python server modules + `code-fixer.ts`:

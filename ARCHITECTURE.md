@@ -6,7 +6,7 @@ PyLens is a **TanStack Start** full-stack TypeScript application:
 
 - **Frontend:** React 19, Tailwind CSS v4, Radix UI / shadcn/ui, TanStack Router (`src/routes/`), TanStack Query.
 - **Server:** TanStack Start `createServerFn` (`src/lib/*.functions.ts` → `src/lib/*.server.ts`), Nitro server build. The active Python analysis pipeline runs from `src/routes/index.tsx` → `analyzeCode` (`src/lib/analyze.functions.ts`) → `generateAnalysis` (`src/lib/analyze-run.server.ts` + `src/lib/local-analyzer.server.ts`) → `ApiResultView.tsx` + `MermaidChart.tsx` (legacy `analysis.functions.ts`, `analysis.server.ts`, `AnalysisResultView.tsx`, and `TabMockContent.tsx` removed).
-- **AI Provider:** `src/lib/ai-gateway.server.ts` (`@ai-sdk/openai-compatible` + `ai` SDK) with local deterministic fallback.
+- **AI Provider:** `src/lib/ai-gateway.server.ts` (`@ai-sdk/openai-compatible` + `ai` SDK) with local deterministic fallback. LLM JSON response cleanup/parsing is centralized in `src/lib/json-parser.server.ts` (`parseJsonResponse`) across `analyze-run.server.ts`, `codebase-analyzer.server.ts`, `optimizer.server.ts`, and `test-generator.server.ts`.
 - **Persistence:** Supabase (`src/integrations/supabase/client.server.ts`) with local/server fallback when offline. Cache hit counts on `public.analyses` are incremented atomically via the PostgreSQL RPC `public.increment_analysis_hit(target_id UUID)` (`hit_count = COALESCE(hit_count, 0) + 1`, restricted to `service_role`) called from `recordCacheHit` in `src/lib/cache-hit.server.ts`.
 
 ## 2. Logical Responsibilities (`src/lib/diagram/`)

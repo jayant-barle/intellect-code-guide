@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.8] - 2026-12-03
+
+### Changed
+
+- Centralized AI JSON fence-stripping and parsing into `src/lib/json-parser.server.ts` (`parseJsonResponse`), reused across `analyze-run.server.ts`, `codebase-analyzer.server.ts`, `optimizer.server.ts`, and `test-generator.server.ts`.
+- Added regression tests in `src/lib/__tests__/json-parser.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
+
 ## [1.0.7] - 2026-12-03
 
 ### Added

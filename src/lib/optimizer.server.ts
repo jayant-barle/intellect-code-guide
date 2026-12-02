@@ -678,11 +678,18 @@ export async function optimizePythonCode(code: string): Promise<PerformanceAnaly
       prompt: buildAiPerformancePrompt(code, staticResult),
     });
 
-    const cleaned = text
-      .replace(/^\s*```(?:json)?/i, "")
-      .replace(/```\s*$/, "")
-      .trim();
-    const parsed = JSON.parse(cleaned);
+    const { parseJsonResponse } = await import("./json-parser.server.ts");
+    const parsed = parseJsonResponse<{
+      is_optimal?: boolean;
+      potential_time?: string;
+      potential_space?: string;
+      scalability_verdict?: string;
+      complexity_explanation?: string;
+      why_faster?: string;
+      tradeoffs?: string;
+      behavior_notes?: string;
+      optimized_code?: string;
+    }>(text);
 
     return {
       ...staticResult,
