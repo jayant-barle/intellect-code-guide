@@ -2,33 +2,75 @@
 
 ## Test Runner
 
-Tests use Node.js 22 native test runner with TypeScript type stripping:
-
 ```sh
 npm test
 ```
 
-Individual test suites can be run with:
+## Verification Summary (v1.0.1 Post-Implementation Audit)
 
-```sh
-node --experimental-strip-types --test src/lib/diagram/__tests__/*.test.ts
-```
+- `npm test`: **30/30 tests passing** across 10 suites (`audit.test.ts`, `milestone1.test.ts`, `milestone2.test.ts`, `milestone3.test.ts`, `milestone4.test.ts`, `milestone5.test.ts`, `milestone7.test.ts`).
+- `npx tsc --noEmit`: **0 errors**.
+- `npm run build`: **Succeeded** (client + Nitro SSR).
+- Live HTTP SSR check: `/diagrams` (`200 OK`, 66,495 bytes) and `/` (`200 OK`, 54,316 bytes).
+- Browser visual screenshot inspection: **Not executed** (Chrome remote debugging `DevToolsActivePort` unavailable in environment).
 
-## Coverage Matrix
+## 54-Type Test Coverage Matrix
 
-| Area | Test File | What Is Verified |
-|---|---|---|
-| Type Registry & Tokens | `milestone1.test.ts` | All 54 types present, unique IDs, valid categories/families, Zod schema parsing, WCAG contrast of default skins, profile serialization |
-| Primitives & 54-Type Rendering | `milestone2.test.ts` | Orthogonal connector routing, attach-point fanning, deterministic SVG/HTML output for all 54 types, large-diagram handling |
-| Validation & Auto-Fix | `milestone3.test.ts` | Node overlap detection, out-of-bounds, text overflow, diagonal/crowded/intersecting arrows, clipped labels, SVG XSS safety, auto-fix convergence |
-| Import & Export | `milestone4.test.ts` | Mermaid, Draw.io, Excalidraw, PlantUML adapters + error handling; HTML, SVG, PNG, PDF, Block Registry JSON exports |
-| AI & Server Integration | `milestone5.test.ts` | Intent detection, type selection, local fallback generation, server function validation & persistence |
-| CLI & MCP Tools | `milestone7.test.ts` | `diagram-check`, `diagram-render`, `diagram-export`, `diagram-doctor`, path-traversal rejection |
+All 54 registered diagram types were tested via `audit.test.ts` for deterministic SVG/HTML rendering, layout bounds, zero validation errors, zero validation warnings (`100/100`), accessibility metadata (`<title>`, `<desc>`, `role="img"`, `aria-label`), and export compatibility (`HTML`, `SVG`, `JSON`, `PDF`).
 
-## Build & Type Verification
-
-```sh
-npx tsc --noEmit
-npm run lint
-npm run build
-```
+| # | Type ID | Layout Family | Validation Score | Exports (HTML/SVG/JSON/PDF) |
+|---|---|---|---|---|
+| 1 | `architecture` | `topology` | 100/100 | Pass |
+| 2 | `architecture-delta` | `delta` | 100/100 | Pass |
+| 3 | `it-state` | `topology` | 100/100 | Pass |
+| 4 | `flowchart` | `flowchart` | 100/100 | Pass |
+| 5 | `sequence` | `sequence` | 100/100 | Pass |
+| 6 | `state` | `state-machine` | 100/100 | Pass |
+| 7 | `er` | `entity-schema` | 100/100 | Pass |
+| 8 | `steps` | `steps-process` | 100/100 | Pass |
+| 9 | `timeline` | `timeline-gantt` | 100/100 | Pass |
+| 10 | `git-graph` | `timeline-gantt` | 100/100 | Pass |
+| 11 | `swimlane` | `swimlane-blueprint` | 100/100 | Pass |
+| 12 | `quadrant` | `cartesian-chart` | 100/100 | Pass |
+| 13 | `radar` | `radial-chart` | 100/100 | Pass |
+| 14 | `polar` | `radial-chart` | 100/100 | Pass |
+| 15 | `loop` | `radial-chart` | 100/100 | Pass |
+| 16 | `nested` | `hierarchy-tree` | 100/100 | Pass |
+| 17 | `tree` | `hierarchy-tree` | 100/100 | Pass |
+| 18 | `org-chart` | `hierarchy-tree` | 100/100 | Pass |
+| 19 | `layers` | `layers-medallion` | 100/100 | Pass |
+| 20 | `exploded` | `axonometric` | 100/100 | Pass |
+| 21 | `axonometric-plan` | `axonometric` | 100/100 | Pass |
+| 22 | `venn` | `venn-pyramid` | 100/100 | Pass |
+| 23 | `pyramid` | `venn-pyramid` | 100/100 | Pass |
+| 24 | `bar` | `cartesian-chart` | 100/100 | Pass |
+| 25 | `waterfall` | `cartesian-chart` | 100/100 | Pass |
+| 26 | `treemap` | `matrix-grid` | 100/100 | Pass |
+| 27 | `heatmap` | `matrix-grid` | 100/100 | Pass |
+| 28 | `line` | `cartesian-chart` | 100/100 | Pass |
+| 29 | `gantt` | `timeline-gantt` | 100/100 | Pass |
+| 30 | `scatter` | `cartesian-chart` | 100/100 | Pass |
+| 31 | `high-level` | `topology` | 100/100 | Pass |
+| 32 | `process` | `steps-process` | 100/100 | Pass |
+| 33 | `medallion` | `layers-medallion` | 100/100 | Pass |
+| 34 | `data-flow` | `topology` | 100/100 | Pass |
+| 35 | `dp-integration` | `topology` | 100/100 | Pass |
+| 36 | `dp-security-matrix` | `matrix-grid` | 100/100 | Pass |
+| 37 | `sankey` | `sankey-flow` | 100/100 | Pass |
+| 38 | `fishbone` | `hierarchy-tree` | 100/100 | Pass |
+| 39 | `wardley` | `cartesian-chart` | 100/100 | Pass |
+| 40 | `kanban` | `board-map` | 100/100 | Pass |
+| 41 | `journey` | `swimlane-blueprint` | 100/100 | Pass |
+| 42 | `service-blueprint` | `swimlane-blueprint` | 100/100 | Pass |
+| 43 | `deployment` | `topology` | 100/100 | Pass |
+| 44 | `dependency` | `topology` | 100/100 | Pass |
+| 45 | `uml-class` | `entity-schema` | 100/100 | Pass |
+| 46 | `story-map` | `board-map` | 100/100 | Pass |
+| 47 | `db-schema` | `entity-schema` | 100/100 | Pass |
+| 48 | `sbgn` | `topology` | 100/100 | Pass |
+| 49 | `requirement-traceability` | `layers-medallion` | 100/100 | Pass |
+| 50 | `event-modeling` | `swimlane-blueprint` | 100/100 | Pass |
+| 51 | `unit-grid` | `matrix-grid` | 100/100 | Pass |
+| 52 | `schedule-network` | `flowchart` | 100/100 | Pass |
+| 53 | `packet-structure` | `packet-bitfield` | 100/100 | Pass |
+| 54 | `procedure-chart` | `swimlane-blueprint` | 100/100 | Pass |

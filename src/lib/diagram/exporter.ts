@@ -38,6 +38,18 @@ export function buildVectorPdfBytes(doc: DiagramDocument, width: number, height:
     lines.push(`BT /F1 10 Tf 48 ${y} Td (${safeText(`[${n.kind}] ${n.label}${n.sublabel ? ` - ${n.sublabel}` : ""}`)}) Tj ET`);
     y -= 16;
   }
+  if (doc.series.length > 0) {
+    for (const s of doc.series.slice(0, 4)) {
+      const summary = s.values.slice(0, 6).map((v) => `${v.label}:${v.value}`).join(", ");
+      lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`Series ${s.name}: ${summary}`)}) Tj ET`);
+      y -= 14;
+    }
+  }
+  if (doc.packetFields.length > 0) {
+    const pkt = doc.packetFields.slice(0, 8).map((f) => `${f.name}(${f.bits}b)`).join(" | ");
+    lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`Fields: ${pkt}`)}) Tj ET`);
+    y -= 14;
+  }
   y -= 8;
   for (const e of doc.edges.slice(0, 16)) {
     lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`${e.from} -> ${e.to}${e.label ? ` (${e.label})` : ""}`)}) Tj ET`);

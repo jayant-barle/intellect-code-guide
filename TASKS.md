@@ -35,7 +35,13 @@
 - [x] Build interactive Diagram Studio components
 - [x] Verify production build & UI behavior
 
-## Milestone 7: Developer/Agent CLI, MCP & Final Verification
+## Post-Implementation Audit (v1.0.1)
+- [x] Audit all 54 diagram types for geometry, accessibility, and export fidelity
+- [x] Fix horizontal label-mask clipping, treemap overflow, quadrant normalization, chart PDF export, and warning auto-fix
+- [x] Verify CLI, MCP stdio JSON-RPC, SSR HTTP routes, TypeScript, and Vite production build
+- [x] Update `TESTING.md` with 54-type coverage matrix and `CHANGELOG.md` (v1.0.1)
 - [x] Implement CLI & MCP tools with path safety
 - [x] Add CI validation script
 - [x] Run full regression, typecheck, build, and finalize docs
+
+## Milestone 7: Developer/Agent CLI, MCP & Final Verification

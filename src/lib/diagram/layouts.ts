@@ -184,8 +184,8 @@ function layoutGraphFamily(
   const sortedRanks = Array.from(cols.keys()).sort((a, b) => a - b);
   const padX = 64;
   const padY = 64;
-  const gapX = 68;
-  const gapY = 54;
+  const gapX = horizontal ? 108 : 72;
+  const gapY = horizontal ? 56 : 74;
 
   const positionedNodes: PositionedRect[] = [];
   const rectMap = new Map<string, PositionedRect>();
@@ -468,8 +468,10 @@ function layoutCartesianChart(
     parts.push(`<text x="${padL + 10}" y="${padT + plotH - 10}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.xLow.toUpperCase())} / ${escapeXml(axes.yLow.toUpperCase())}</text>`);
 
     doc.nodes.forEach((n, i) => {
-      const nx = typeof n.x === "number" ? Math.max(0.08, Math.min(0.92, n.x)) : 0.2 + ((i * 0.23) % 0.65);
-      const ny = typeof n.y === "number" ? Math.max(0.08, Math.min(0.92, n.y)) : 0.25 + ((i * 0.19) % 0.55);
+      const rawX = typeof n.x === "number" ? (n.x > 1 ? n.x / 100 : n.x) : 0.2 + ((i * 0.23) % 0.65);
+      const rawY = typeof n.y === "number" ? (n.y > 1 ? n.y / 100 : n.y) : 0.25 + ((i * 0.19) % 0.55);
+      const nx = Math.max(0.08, Math.min(0.92, rawX));
+      const ny = Math.max(0.08, Math.min(0.92, rawY));
       const cx = Math.round(padL + nx * plotW);
       const cy = Math.round(padT + (1 - ny) * plotH);
       const col = n.focal ? tokens.accent : tokens.link;
@@ -714,9 +716,11 @@ function layoutMatrixGrid(
     const areaH = baseH - pad * 2;
     const totalVal = items.reduce((s, n) => s + Math.max(1, n.value ?? 10), 0);
     let curX = pad;
-    items.forEach((n, i) => {
+    items.forEach((n, idx) => {
       const ratio = Math.max(1, n.value ?? 10) / totalVal;
-      const w = Math.max(60, Math.round(areaW * ratio));
+      const remaining = pad + areaW - curX;
+      if (remaining < 12) return;
+      const w = idx === items.length - 1 ? remaining : Math.min(remaining, Math.max(40, Math.round(areaW * ratio)));
       const fill = n.focal ? tokens.accentTint : tokens.paper2;
       const stroke = n.focal ? tokens.accent : tokens.ruleSolid;
       parts.push(`<rect x="${curX}" y="${pad}" width="${w - 4}" height="${areaH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`);

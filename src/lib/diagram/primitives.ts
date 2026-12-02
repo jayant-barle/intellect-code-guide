@@ -216,9 +216,13 @@ export function routeOrthogonalEdge(
     const labelH = 14;
     // Maintain >= 6px gap above horizontal segments or beside vertical segments
     const isVerticalMid = points.length >= 4 && Math.abs(points[1].x - points[2].x) < 1;
-    const maskX = isVerticalMid
-      ? Math.round(midPt.x + 8)
-      : Math.round(midPt.x - labelW / 2);
+    const rawMaskX = Math.round((start.x + end.x) / 2 - labelW / 2);
+    const maskX =
+      Math.abs(end.x - start.x) > labelW + 12
+        ? Math.max(Math.min(start.x, end.x) + 6, Math.min(Math.max(start.x, end.x) - labelW - 6, rawMaskX))
+        : isVerticalMid
+          ? Math.round(midPt.x + 8)
+          : rawMaskX;
     const maskY = isVerticalMid
       ? Math.round(midPt.y - labelH / 2)
       : Math.round(midPt.y - labelH - GEOMETRY_RULES.idealLabelConnectorGap);

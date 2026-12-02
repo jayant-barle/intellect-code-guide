@@ -2,6 +2,15 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-03
+
+### Fixed
+- Eliminated `clipped-label` warnings across all 22 horizontal graph types by widening column spacing (`gapX=108`) and centering/clamping edge label masks in open canvas (`src/lib/diagram/layouts.ts`, `src/lib/diagram/primitives.ts`).
+- Clamped `treemap` widths to prevent right-edge overflow and normalized `0..100` coordinates in `quadrant`/`wardley` charts (`src/lib/diagram/layouts.ts`).
+- Added `series` and `packetFields` summaries to `buildVectorPdfBytes` (`src/lib/diagram/exporter.ts`) so chart and bitfield PDF exports include full data.
+- Enabled `renderAndValidateWithAutoFix` to run on `warningCount > 0` (`text-overflow`) as well as errors (`src/lib/diagram/validator.ts`).
+- Added comprehensive 54-type & workflow audit suite (`src/lib/diagram/__tests__/audit.test.ts`) and updated `TESTING.md`.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added

@@ -306,7 +306,7 @@ export function renderAndValidateWithAutoFix(
   let rendered = renderDiagram(workingDoc, profile);
   let report = validateDiagram(rendered, workingDoc, profile);
 
-  for (let pass = 0; pass < maxPasses && !report.valid; pass++) {
+  for (let pass = 0; pass < maxPasses && (!report.valid || report.warningCount > 0); pass++) {
     let changed = false;
 
     for (const f of report.findings) {
@@ -316,6 +316,17 @@ export function renderAndValidateWithAutoFix(
           node.label = truncateText(node.label, 26);
           appliedFixes.push(`Shortened overflowing label on "${node.id}".`);
           changed = true;
+        }
+      }
+      if (f.category === "overlap" && f.elementIds) {
+        for (const id of f.elementIds) {
+          const node = workingDoc.nodes.find((n) => n.id === id);
+          if (node && (node.x !== undefined || node.y !== undefined)) {
+            delete node.x;
+            delete node.y;
+            appliedFixes.push(`Cleared overlapping manual coordinates on "${id}".`);
+            changed = true;
+          }
         }
       }
       if (f.category === "svg-safety") {
