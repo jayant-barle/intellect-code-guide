@@ -2,6 +2,16 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-03
+
+### Added
+
+- Ported AI diagram intent detection, deterministic local generator, and OpenAI-compatible AI Gateway integration with fallback into `backend/app/ai/`.
+- Added FastAPI backend (`backend/app/api/main.py`, `backend/app/api/routes/diagrams.py`) exposing `/health` and `/api/diagrams/{types,profiles,generate,layout,render,validate,autofix,import,export}`.
+- Ported workspace-sandboxed diagram tools, JSON-RPC 2.0 stdio MCP server (`backend/app/mcp/`), and CLI (`backend/app/cli/diagram_cli.py`).
+- Updated `.github/workflows/diagram-ci.yml` to run Ruff, `pytest`, and Python `diagram_cli.py doctor` alongside Node/TypeScript checks.
+- Added `fastapi>=0.115.0`, `httpx>=0.27.0`, and `uvicorn>=0.30.0` to `backend/pyproject.toml` and Phase 5 tests in `backend/tests/{test_ai_and_tools.py,test_api.py,test_phase5_ts_parity.py}`.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

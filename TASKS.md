@@ -60,5 +60,5 @@
 - [x] Phase 2: Port `primitives.py`, 19 layout families (`layouts/`), `animation.py`, and `renderer.py` (`v1.2.0`)
 - [x] Phase 3: Port `validator.py` (geometry, `customBounds`, WCAG, a11y, SVG safety, auto-fix) (`v1.3.0`)
 - [x] Phase 4: Port `importers/` (`defusedxml` Draw.io, Mermaid, Excalidraw, PlantUML) and `exporters/` (HTML, SVG, PDF, JSON, PNG fallback) (`v1.4.0`)
-- [ ] Phase 5: Port `ai/`, FastAPI endpoints, MCP stdio server, CLI, and CI workflow
+- [x] Phase 5: Port `ai/`, FastAPI endpoints, MCP stdio server, CLI, and CI workflow (`v1.5.0`)
 - [ ] Phase 6: Connect `DiagramStudio.tsx` behind `PYLENS_USE_PYTHON_DIAGRAMS`, verify dual-run parity, and retire TS engine in `v2.0.0`

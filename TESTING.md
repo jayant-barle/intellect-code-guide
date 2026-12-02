@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.5.0 Python Migration Phase 5)
+
+- Implemented `backend/app/ai/` (`intent.py`, `local_generator.py`, `gateway.py`), `backend/app/api/` (FastAPI `main.py`, `routes/diagrams.py`), `backend/app/mcp/` (`tools.py`, `server.py`), `backend/app/cli/diagram_cli.py`, and updated `.github/workflows/diagram-ci.yml`.
+- `python -m pytest -v` (in `backend/`): **39/39 tests passing** (`1.75s`), including `test_ai_and_tools.py`, `test_api.py` (FastAPI `TestClient`), and `test_phase5_ts_parity.py` verifying exact `detectDiagramIntent` and `generateDiagramLocally` parity against `src/lib/diagram/ai.server.ts`.
+- `python -m ruff check .` and `python -m ruff format --check .` (in `backend/`): **0 errors** across 54 files.
+- Existing TS app (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`): verified passing with zero TS code changes.
+
 ## Verification Summary (v1.4.0 Python Migration Phase 4)
 
 - Implemented `backend/app/diagrams/importers/` (`mermaid.py`, `drawio.py` with `defusedxml` + XXE rejection, `excalidraw.py`, `plantuml.py`, `common.py`, `__init__.py`) and `backend/app/diagrams/exporters/` (`pdf.py`, `__init__.py`).
