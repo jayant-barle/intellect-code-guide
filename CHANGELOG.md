@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- Import Engine (`src/lib/diagram/importers.ts`) supporting Mermaid, Draw.io XML, Excalidraw JSON, and PlantUML with source preservation and actionable errors.
+- Multi-format Export Service (`src/lib/diagram/exporter.ts`) supporting Standalone HTML, sanitized SVG, configurable-scale PNG, PDF 1.4, and Block Registry JSON.
+- Milestone 4 unit tests (`src/lib/diagram/__tests__/milestone4.test.ts`).
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

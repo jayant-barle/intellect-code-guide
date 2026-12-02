@@ -21,9 +21,9 @@
 - [x] Write & run Milestone 3 tests
 
 ## Milestone 4: Import Engine & Export Service
-- [ ] Implement Mermaid, Draw.io, Excalidraw, PlantUML importers
-- [ ] Implement HTML, SVG, PNG, PDF, Block Registry JSON exporters
-- [ ] Write & run Milestone 4 tests
+- [x] Implement Mermaid, Draw.io, Excalidraw, PlantUML importers
+- [x] Implement HTML, SVG, PNG, PDF, Block Registry JSON exporters
+- [x] Write & run Milestone 4 tests
 
 ## Milestone 5: AI Diagram Intelligence & Server Integration
 - [ ] Implement AI intent detection + semantic generation + local fallback
