@@ -51,8 +51,8 @@ async function runPythonProcess(
       reject(new Error(`Execution timed out after ${timeoutMs / 1000}s`));
     }, timeoutMs);
 
-    if (options.input) {
-      child.stdin.write(options.input);
+    if (options.input !== undefined) {
+      if (options.input.length > 0) child.stdin.write(options.input);
       child.stdin.end();
     }
 

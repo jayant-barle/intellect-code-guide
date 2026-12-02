@@ -2,6 +2,16 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.7] - 2026-12-03
+
+### Added
+
+- Added regression test suites for `analyze-run.server.ts`, `local-analyzer.server.ts`, `optimizer.server.ts`, `code-fixer.ts`, `test-generator.server.ts`, and `codebase-analyzer.server.ts` (`src/lib/__tests__/`).
+
+### Fixed
+
+- Fixed 5s Python subprocess hang on empty `input` (`""`) in `runPythonProcess` (`src/lib/optimizer.server.ts`, `src/lib/test-generator.server.ts`) by calling `child.stdin.end()` whenever `options.input !== undefined`.
+
 ## [1.0.6] - 2026-12-03
 
 ### Fixed

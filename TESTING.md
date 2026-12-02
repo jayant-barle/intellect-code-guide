@@ -6,6 +6,16 @@
 npm test
 ```
 
+## Verification Summary (v1.0.7 Python Server Module Regression Tests)
+
+- Added regression suites for all five Python server modules + `code-fixer.ts`:
+  - `src/lib/__tests__/analyze-and-local.test.ts` (`analyze-run.server.ts`, `local-analyzer.server.ts`)
+  - `src/lib/__tests__/optimizer-and-fixer.test.ts` (`optimizer.server.ts`, `code-fixer.ts`)
+  - `src/lib/__tests__/test-generator.test.ts` (`test-generator.server.ts`)
+  - `src/lib/__tests__/codebase-analyzer.test.ts` (`codebase-analyzer.server.ts`)
+- Fixed empty-stdin hang (`if (options.input !== undefined)`) in `optimizer.server.ts` and `test-generator.server.ts`.
+- `npm test`: **59/59 tests passing** across 18 suites; `npm run lint`: **0 errors**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.0.6 Complete ESLint Cleanup)
 
 - `npm run lint`: **0 errors, 9 pre-existing warnings** (6 `react-refresh/only-export-components` in shadcn/ui primitives and 3 `react-hooks/exhaustive-deps` in `optimizer.tsx` / `test-generator.tsx`).
