@@ -56,6 +56,14 @@ from app.diagrams.tokens import (
     resolve_tokens,
     serialize_design_profile,
 )
+from app.diagrams.validator import (
+    AutoFixResult,
+    SvgSafetyResult,
+    render_and_validate_with_auto_fix,
+    sanitize_svg_safety,
+    validate_diagram,
+    validate_raw_geometry,
+)
 
 __all__ = [
     "ALL_DIAGRAM_TYPES",
@@ -71,9 +79,11 @@ __all__ = [
     "RGBA",
     "SIZE_DIMENSIONS",
     "TERMINAL_TOKENS",
+    "AutoFixResult",
     "ComplexityBudget",
     "DiagramTypeMeta",
     "RenderedDiagram",
+    "SvgSafetyResult",
     "build_animation_controls_html",
     "build_animation_script",
     "build_animation_styles",
@@ -94,6 +104,7 @@ __all__ = [
     "parse_color",
     "parse_design_profile",
     "relative_luminance",
+    "render_and_validate_with_auto_fix",
     "render_defs",
     "render_diagram",
     "render_edge_svg",
@@ -102,7 +113,10 @@ __all__ = [
     "render_zone_svg",
     "resolve_tokens",
     "route_orthogonal_edge",
+    "sanitize_svg_safety",
     "search_diagram_types",
     "serialize_design_profile",
     "truncate_text",
+    "validate_diagram",
+    "validate_raw_geometry",
 ]

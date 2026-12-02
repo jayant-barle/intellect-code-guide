@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-03
+
+### Added
+
+- Ported diagram validation and auto-fix engine (`sanitize_svg_safety`, `validate_diagram`, `render_and_validate_with_auto_fix`, `validate_raw_geometry`) to `backend/app/diagrams/validator.py`, covering node overlaps, out-of-bounds, text overflow, `customBounds` geometry, diagonal/crowded/intersecting connectors, clipped labels, accessibility metadata, WCAG contrast, SVG safety sanitization, and multi-pass auto-fix.
+- Added `backend/tests/test_validator.py` and `backend/tests/test_phase3_ts_parity.py` verifying exact parity with `src/lib/diagram/validator.ts` across all 54 diagram types.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
