@@ -1,8 +1,12 @@
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import * as os from "node:os";
-import { spawn } from "node:child_process";
+import {
+  MAX_CODEBASE_FILES,
+  MAX_CODEBASE_FILE_BYTES,
+  MAX_CODEBASE_TOTAL_BYTES,
+  normalizeCodebasePath,
+  shouldReadCodebasePath,
+} from "./codebase-file-input";
 import type {
+  CodebaseFileInput,
   CodebaseAnalysisResult,
   CodebaseIssue,
   DependencyInfo,
@@ -20,9 +24,21 @@ import type {
 } from "./codebase-analyzer-types";
 
 // Maximum limits for safe processing
-const MAX_TOTAL_FILES = 2000;
+const MAX_TOTAL_FILES = MAX_CODEBASE_FILES;
 const MAX_FILE_SIZE_BYTES = 1024 * 1024; // 1MB per source file for analysis
-const MAX_EXTRACT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB total extraction limit
+
+const path = {
+  join: (...parts: string[]) => parts.filter(Boolean).join("/").replace(/\/+/g, "/"),
+  extname: (value: string) => {
+    const name = value.split("/").pop() ?? "";
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? name.slice(dot) : "";
+  },
+  basename: (value: string, suffix = "") => {
+    const name = value.split("/").pop() ?? "";
+    return suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
+  },
+};
 
 const IGNORED_DIRECTORIES = new Set([
   ".git",
@@ -119,137 +135,8 @@ const NODE_STDLIB = new Set([
   "node:child_process", "node:crypto", "node:events", "node:stream", "node:util", "node:url"
 ]);
 
-/**
- * Runs a command with timeout and optional stdin piping.
- */
-async function runCommand(
-  cmd: string,
-  args: string[],
-  cwd?: string,
-  timeoutMs = 15000,
-  stdin?: string,
-): Promise<{ stdout: string; stderr: string; exitCode: number }> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { cwd, windowsHide: true });
-    let stdout = "";
-    let stderr = "";
-    let killed = false;
-
-    if (stdin !== undefined && child.stdin) {
-      try {
-        child.stdin.write(stdin);
-        child.stdin.end();
-      } catch {
-        // ignore
-      }
-    }
-
-    const timer = setTimeout(() => {
-      killed = true;
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // ignore
-      }
-      reject(new Error(`Command ${cmd} timed out after ${timeoutMs / 1000}s`));
-    }, timeoutMs);
-
-    child.stdout?.on("data", (d) => (stdout += d.toString("utf8")));
-    child.stderr?.on("data", (d) => (stderr += d.toString("utf8")));
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      reject(e);
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      if (!killed) resolve({ stdout, stderr, exitCode: code ?? 0 });
-    });
-  });
-}
-
-/**
- * Analyzes a Python source file using AST via a Python subprocess.
- */
-async function analyzePythonFileAst(filePath: string, content: string) {
-  const pyScript = `
-import ast, json, sys
-
-code = sys.stdin.read()
-try:
-    tree = ast.parse(code)
-except Exception:
-    sys.exit(0)
-
-functions = []
-classes = []
-imports = []
-internal_imports = []
-external_imports = []
-docstrings = 0
-complexity = 0
-
-for node in ast.walk(tree):
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        doc = ast.get_docstring(node)
-        if doc: docstrings += 1
-        params = [a.arg for a in node.args.args if a.arg != "self"]
-        ret = None
-        if node.returns:
-            if isinstance(node.returns, ast.Name): ret = node.returns.id
-            elif isinstance(node.returns, ast.Constant): ret = str(node.returns.value)
-        fn_lines = getattr(node, "end_lineno", node.lineno) - node.lineno + 1
-        functions.append({
-            "name": node.name,
-            "line": node.lineno,
-            "params": params,
-            "docstring": doc[:100] if doc else None,
-            "lines": fn_lines,
-            "returns": ret
-        })
-    elif isinstance(node, ast.ClassDef):
-        methods = [m.name for m in node.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
-        classes.append({
-            "name": node.name,
-            "line": node.lineno,
-            "methodsCount": len(methods),
-            "methods": methods
-        })
-    elif isinstance(node, ast.Import):
-        for n in node.names:
-            imports.append(n.name)
-            external_imports.append(n.name.split(".")[0])
-    elif isinstance(node, ast.ImportFrom):
-        mod = node.module or ""
-        level = getattr(node, "level", 0)
-        for n in node.names:
-            fullName = f"{mod}.{n.name}" if mod else n.name
-            imports.append(fullName)
-            if level > 0 or mod.startswith("."):
-                internal_imports.append(mod.lstrip("."))
-            else:
-                external_imports.append(mod.split(".")[0] if mod else n.name)
-    elif isinstance(node, (ast.If, ast.For, ast.While, ast.Try)):
-        complexity += 1
-
-print(json.dumps({
-    "functions": functions,
-    "classes": classes,
-    "imports": list(set(imports)),
-    "internalImports": list(set(internal_imports)),
-    "externalImports": list(set(external_imports)),
-    "complexity": complexity
-}))
-`;
-  try {
-    const { stdout, exitCode } = await runCommand("python", ["-c", pyScript], undefined, 3000, content);
-    if (exitCode === 0 && stdout.trim()) {
-      return JSON.parse(stdout.trim());
-    }
-  } catch {
-    // Fall back to regex parsing if python subprocess fails
-  }
-
-  // Fallback regex parsing
+/** Extracts useful Python structure using static text parsing only. */
+function analyzePythonFileAst(_filePath: string, content: string) {
   const functions: { name: string; line: number; params: string[]; docstring?: string; lines?: number; returns?: string }[] = [];
   const classes: { name: string; line: number; methodsCount: number; methods?: string[] }[] = [];
   const imports: string[] = [];
@@ -259,18 +146,35 @@ print(json.dumps({
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
-    const fnMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\s*\((.*?)\)/);
+    const fnMatch = trimmed.match(/^(?:async\s+)?def\s+([a-zA-Z_]\w*)\s*\((.*?)\)\s*(?:->\s*([^:]+))?:/);
     if (fnMatch) {
+      const indent = line.match(/^\s*/)?.[0].length ?? 0;
+      let endLine = idx + 1;
+      for (let cursor = idx + 1; cursor < lines.length; cursor++) {
+        const candidate = lines[cursor] ?? "";
+        if (candidate.trim() && (candidate.match(/^\s*/)?.[0].length ?? 0) <= indent) break;
+        if (candidate.trim()) endLine = cursor + 1;
+      }
+      const following = lines.slice(idx + 1, Math.min(idx + 4, lines.length)).join("\n");
+      const docMatch = following.match(/^\s+["']{3}([\s\S]*?)["']{3}/);
       functions.push({
         name: fnMatch[1],
         line: idx + 1,
-        params: fnMatch[2].split(",").map((s) => s.trim().split(":")[0]).filter(Boolean),
-        lines: 1,
+        params: fnMatch[2].split(",").map((s) => s.trim().replace(/^\*+/, "").split(/[=:]/)[0]?.trim()).filter((value): value is string => Boolean(value) && value !== "self" && value !== "cls"),
+        docstring: docMatch?.[1]?.trim().slice(0, 100),
+        lines: endLine - idx,
+        returns: fnMatch[3]?.trim(),
       });
     }
     const clsMatch = trimmed.match(/^class\s+([a-zA-Z_]\w*)/);
     if (clsMatch) {
-      classes.push({ name: clsMatch[1], line: idx + 1, methodsCount: 0 });
+      const classIndent = line.match(/^\s*/)?.[0].length ?? 0;
+      const methods = lines.slice(idx + 1).flatMap((classLine) => {
+        const method = classLine.match(/^\s{1,}def\s+([a-zA-Z_]\w*)\s*\(/);
+        const indent = classLine.match(/^\s*/)?.[0].length ?? 0;
+        return method && indent > classIndent ? [method[1]] : [];
+      });
+      classes.push({ name: clsMatch[1], line: idx + 1, methodsCount: methods.length, methods });
     }
     if (trimmed.startsWith("import ")) {
       const imp = trimmed.replace(/^import\s+/, "").split(" ")[0].split(".")[0];
@@ -289,7 +193,8 @@ print(json.dumps({
     }
   });
 
-  return { functions, classes, imports, internalImports, externalImports, complexity: 1 };
+  const complexity = (content.match(/^\s*(?:if|elif|for|while|try|except|with)\b/gm) ?? []).length;
+  return { functions, classes, imports: [...new Set(imports)], internalImports: [...new Set(internalImports)], externalImports: [...new Set(externalImports)], complexity };
 }
 
 /**

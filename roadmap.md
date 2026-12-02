@@ -1,3 +1,3 @@
-- [ ] Move Python syntax analysis, formatting, and pytest execution from server processes into a browser worker; retain a time limit and clear failures.
-- [ ] Ensure generated tests are tied to the current editor contents and accept the matching AST analysis.
-- [ ] Validate Home, Settings, test generation, and test execution; confirm no current build/runtime errors.
+- [ ] Replace server filesystem and subprocess assumptions with bounded GitHub and browser-selected folder inputs.
+- [ ] Save compact codebase reports locally and show repository structure and issues in History.
+- [ ] Repair existing build blockers, verify GitHub and folder analysis plus History, and check runtime/build logs.

@@ -2,6 +2,12 @@ import { z } from "zod";
 
 export type ProjectIngestMethod = "zip" | "folder" | "github" | "local_path";
 
+export interface CodebaseFileInput {
+  path: string;
+  content: string;
+  size: number;
+}
+
 export interface LanguageStat {
   name: string;
   filesCount: number;
@@ -240,6 +246,19 @@ export interface CodebaseAnalysisResult {
 
 export const analyzeLocalPathSchema = z.object({
   folderPath: z.string().min(1, "Folder path is required"),
+});
+
+export const analyzeFileEntriesSchema = z.object({
+  projectName: z.string().trim().min(1).max(120),
+  ingestMethod: z.enum(["folder", "zip"]),
+  files: z.array(z.object({
+    path: z.string().min(1).max(500).refine(
+      (value) => !value.startsWith("/") && !value.split(/[\\/]/).includes(".."),
+      "File paths must stay inside the selected project",
+    ),
+    content: z.string().max(1_000_000),
+    size: z.number().int().min(0).max(1_048_576),
+  })).min(1).max(2000),
 });
 
 export const analyzeGitHubSchema = z.object({
