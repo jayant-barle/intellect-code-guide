@@ -3,6 +3,7 @@ import { GEOMETRY_RULES, SIZE_DIMENSIONS } from "./tokens.ts";
 import { escapeXml, estimateTextWidth, routeOrthogonalEdge, truncateText } from "./primitives.ts";
 import type {
   BlockRegistry,
+  CustomGeometryItem,
   DesignProfile,
   DesignTokens,
   DiagramDocument,
@@ -474,6 +475,7 @@ function layoutCartesianChart(
   const plotW = baseW - padL - padR;
   const plotH = baseH - padT - padB;
   const parts: string[] = [];
+  const customBounds: CustomGeometryItem[] = [];
 
   if (doc.type === "quadrant" || doc.type === "wardley") {
     const midX = padL + plotW / 2;
@@ -541,7 +543,16 @@ function layoutCartesianChart(
             },
           ];
 
-    const allVals = series.flatMap((s) => s.values.map((v) => v.value));
+    const allVals =
+      doc.type === "waterfall"
+        ? (() => {
+            let r = 0;
+            return (series[0]?.values ?? []).map((v) => {
+              r += v.value;
+              return r;
+            });
+          })()
+        : series.flatMap((s) => s.values.map((v) => v.value));
     const maxVal = Math.max(10, ...allVals, 1);
     const minVal = Math.min(0, ...allVals);
     const span = Math.max(1, maxVal - minVal);
@@ -569,15 +580,51 @@ function layoutCartesianChart(
         const bh = Math.max(4, y2 - y1);
         const fill =
           i === 0 || item.value < 0 ? tokens.accent : tokens.series[i % tokens.series.length];
+        const barX = bx;
+        const barY = Math.round(y1);
+        const barWidth = Math.round(barW);
+        const barHeight = Math.round(bh);
         parts.push(
-          `<rect x="${bx}" y="${Math.round(y1)}" width="${Math.round(barW)}" height="${Math.round(bh)}" rx="4" fill="${fill}"/>`,
+          `<rect x="${barX}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="4" fill="${fill}"/>`,
         );
+        customBounds.push({
+          id: `bar-${i}`,
+          kind: "shape",
+          x: barX,
+          y: barY,
+          width: barWidth,
+          height: barHeight,
+        });
+        const valText = String(item.value);
+        const valW = estimateTextWidth(valText, 9, true);
+        const valBaseline = barY - 6;
         parts.push(
-          `<text x="${bx + barW / 2}" y="${Math.round(y1) - 6}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.ink}">${item.value}</text>`,
+          `<text x="${bx + barW / 2}" y="${valBaseline}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.ink}">${item.value}</text>`,
         );
+        customBounds.push({
+          id: `bar-val-${i}`,
+          kind: "label",
+          text: valText,
+          x: Math.round(bx + barW / 2 - valW / 2),
+          y: valBaseline - 10,
+          width: valW,
+          height: 12,
+        });
+        const catText = truncateText(item.label, 12);
+        const catW = estimateTextWidth(catText, 9, true);
+        const catBaseline = padT + plotH + 18;
         parts.push(
-          `<text x="${bx + barW / 2}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(item.label, 12))}</text>`,
+          `<text x="${bx + barW / 2}" y="${catBaseline}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(catText)}</text>`,
         );
+        customBounds.push({
+          id: `bar-cat-${i}`,
+          kind: "label",
+          text: catText,
+          x: Math.round(bx + barW / 2 - catW / 2),
+          y: catBaseline - 10,
+          width: catW,
+          height: 12,
+        });
       });
     } else if (doc.type === "scatter") {
       series.forEach((s, si) => {
@@ -612,9 +659,21 @@ function layoutCartesianChart(
             `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="${tokens.paper}" stroke-width="1.5"/>`,
           );
           if (si === 0) {
+            const lblText = truncateText(p.label, 12);
+            const lblW = estimateTextWidth(lblText, 9, true);
+            const lblBaseline = padT + plotH + 18;
             parts.push(
-              `<text x="${p.x}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(p.label, 12))}</text>`,
+              `<text x="${p.x}" y="${lblBaseline}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(lblText)}</text>`,
             );
+            customBounds.push({
+              id: `line-lbl-${p.x}`,
+              kind: "label",
+              text: lblText,
+              x: Math.round(p.x - lblW / 2),
+              y: lblBaseline - 10,
+              width: lblW,
+              height: 12,
+            });
           }
         });
       });
@@ -628,6 +687,7 @@ function layoutCartesianChart(
     zones: [],
     edges: [],
     customSvg: parts.join("\n"),
+    customBounds,
     blockRegistry: buildBlockRegistry(doc, baseW, baseH, [], []),
   };
 }
@@ -643,6 +703,7 @@ function layoutRadialChart(
   const cy = Math.round(baseH / 2);
   const radius = Math.min(baseW, baseH) * 0.34;
   const parts: string[] = [];
+  const customBounds: CustomGeometryItem[] = [];
 
   if (doc.type === "loop") {
     const steps =
@@ -719,12 +780,22 @@ function layoutRadialChart(
     const y2 = Math.round(cy + Math.sin(ang) * radius);
     const lx = Math.round(cx + Math.cos(ang) * (radius + 22));
     const ly = Math.round(cy + Math.sin(ang) * (radius + 22));
+    const catW = estimateTextWidth(c, 9.5, true);
     parts.push(
       `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${tokens.ruleSolid}" stroke-width="1"/>`,
     );
     parts.push(
       `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.muted}">${escapeXml(c)}</text>`,
     );
+    customBounds.push({
+      id: `radial-cat-${i}`,
+      kind: "label",
+      text: c,
+      x: Math.round(lx - catW / 2),
+      y: ly - 6,
+      width: catW,
+      height: 12,
+    });
   });
 
   const series =
@@ -771,6 +842,7 @@ function layoutRadialChart(
     zones: [],
     edges: [],
     customSvg: parts.join("\n"),
+    customBounds,
     blockRegistry: buildBlockRegistry(doc, baseW, baseH, [], []),
   };
 }
@@ -783,6 +855,7 @@ function layoutMatrixGrid(
   typo: TypographyTokens,
 ): LayoutResult {
   const parts: string[] = [];
+  const customBounds: CustomGeometryItem[] = [];
   if (doc.type === "unit-grid") {
     const total = 100;
     const focalCount = Math.max(0, Math.min(100, doc.nodes[0]?.value ?? 68));
@@ -829,12 +902,33 @@ function layoutMatrixGrid(
           : Math.min(remaining, Math.max(40, Math.round(areaW * ratio)));
       const fill = n.focal ? tokens.accentTint : tokens.paper2;
       const stroke = n.focal ? tokens.accent : tokens.ruleSolid;
+      const tileId = `treemap-tile-${idx}`;
       parts.push(
         `<rect x="${curX}" y="${pad}" width="${w - 4}" height="${areaH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`,
       );
+      customBounds.push({
+        id: tileId,
+        kind: "shape",
+        x: curX,
+        y: pad,
+        width: w - 4,
+        height: areaH,
+      });
+      const tLabel = truncateText(n.label, 18);
+      const tW = estimateTextWidth(tLabel, 12, false);
       parts.push(
-        `<text x="${curX + 12}" y="${pad + 24}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(n.label, 18))}</text>`,
+        `<text x="${curX + 12}" y="${pad + 24}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(tLabel)}</text>`,
       );
+      customBounds.push({
+        id: `treemap-lbl-${idx}`,
+        kind: "label",
+        text: tLabel,
+        x: curX + 12,
+        y: pad + 14,
+        width: tW,
+        height: 14,
+        containerId: tileId,
+      });
       parts.push(
         `<text x="${curX + 12}" y="${pad + 42}" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.soft}">${Math.round(ratio * 100)}%</text>`,
       );
@@ -858,26 +952,68 @@ function layoutMatrixGrid(
     const cellH = 44;
 
     matrix.cols.forEach((col, c) => {
+      const colCx = padX + c * cellW + cellW / 2;
+      const colW = estimateTextWidth(col, 10, true);
       parts.push(
-        `<text x="${padX + c * cellW + cellW / 2}" y="${padY - 14}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" font-weight="600" fill="${tokens.ink}">${escapeXml(col)}</text>`,
+        `<text x="${colCx}" y="${padY - 14}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" font-weight="600" fill="${tokens.ink}">${escapeXml(col)}</text>`,
       );
+      customBounds.push({
+        id: `matrix-col-${c}`,
+        kind: "label",
+        text: col,
+        x: Math.round(colCx - colW / 2),
+        y: padY - 24,
+        width: colW,
+        height: 12,
+      });
     });
     matrix.rows.forEach((row, r) => {
       const y = padY + r * cellH;
+      const rowW = estimateTextWidth(row, 11, false);
       parts.push(
         `<text x="${padX - 14}" y="${y + cellH / 2 + 4}" text-anchor="end" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(row)}</text>`,
       );
+      customBounds.push({
+        id: `matrix-row-${r}`,
+        kind: "label",
+        text: row,
+        x: Math.round(padX - 14 - rowW),
+        y: Math.round(y + cellH / 2 - 6),
+        width: rowW,
+        height: 12,
+      });
       matrix.cols.forEach((_, c) => {
         const val = matrix.cells[r]?.[c] ?? "";
         const x = padX + c * cellW;
         const isNum = typeof val === "number";
         const strong = isNum ? val > 60 : String(val).includes("W");
+        const cellId = `matrix-cell-${r}-${c}`;
         parts.push(
           `<rect x="${x + 2}" y="${y + 2}" width="${cellW - 4}" height="${cellH - 4}" rx="4" fill="${strong ? tokens.accentTint : tokens.paper2}" stroke="${strong ? tokens.accent : tokens.rule}" stroke-width="1"/>`,
         );
+        customBounds.push({
+          id: cellId,
+          kind: "shape",
+          x: x + 2,
+          y: y + 2,
+          width: cellW - 4,
+          height: cellH - 4,
+        });
+        const cellText = String(val);
+        const cellTextW = estimateTextWidth(cellText, 10, true);
         parts.push(
-          `<text x="${x + cellW / 2}" y="${y + cellH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" fill="${strong ? tokens.accent : tokens.muted}">${escapeXml(String(val))}</text>`,
+          `<text x="${x + cellW / 2}" y="${y + cellH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" fill="${strong ? tokens.accent : tokens.muted}">${escapeXml(cellText)}</text>`,
         );
+        customBounds.push({
+          id: `matrix-cell-lbl-${r}-${c}`,
+          kind: "label",
+          text: cellText,
+          x: Math.round(x + cellW / 2 - cellTextW / 2),
+          y: Math.round(y + cellH / 2 - 6),
+          width: cellTextW,
+          height: 12,
+          containerId: cellId,
+        });
       });
     });
   }
@@ -889,6 +1025,7 @@ function layoutMatrixGrid(
     zones: [],
     edges: [],
     customSvg: parts.join("\n"),
+    customBounds,
     blockRegistry: buildBlockRegistry(doc, baseW, baseH, [], []),
   };
 }
@@ -919,6 +1056,7 @@ function layoutPacketBitfield(
   const bitW = rowW / bitsPerRow;
   const rowH = 54;
   const parts: string[] = [];
+  const customBounds: CustomGeometryItem[] = [];
 
   for (let b = 0; b <= bitsPerRow; b += 4) {
     const bx = padX + b * bitW;
@@ -937,12 +1075,33 @@ function layoutPacketBitfield(
       const x = padX + bitCursor * bitW;
       const y = padY + row * (rowH + 12);
       const w = take * bitW;
+      const fieldId = `pkt-${row}-${bitCursor}`;
       parts.push(
         `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="${f.focal ? tokens.accentTint : tokens.paper2}" stroke="${f.focal ? tokens.accent : tokens.ruleSolid}" stroke-width="1.2"/>`,
       );
+      customBounds.push({
+        id: fieldId,
+        kind: "shape",
+        x: Math.round(x),
+        y,
+        width: Math.round(w),
+        height: rowH,
+      });
+      const fieldText = truncateText(f.name, Math.max(4, Math.floor(w / 7)));
+      const fieldTextW = estimateTextWidth(fieldText, 11, false);
       parts.push(
-        `<text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(f.name, Math.max(4, Math.floor(w / 7))))}</text>`,
+        `<text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(fieldText)}</text>`,
       );
+      customBounds.push({
+        id: `pkt-lbl-${row}-${bitCursor}`,
+        kind: "label",
+        text: fieldText,
+        x: Math.round(x + w / 2 - fieldTextW / 2),
+        y: y + 14,
+        width: fieldTextW,
+        height: 12,
+        containerId: fieldId,
+      });
       parts.push(
         `<text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.soft}">${take}b</text>`,
       );
@@ -963,6 +1122,7 @@ function layoutPacketBitfield(
     zones: [],
     edges: [],
     customSvg: parts.join("\n"),
+    customBounds,
     blockRegistry: buildBlockRegistry(doc, baseW, totalH, [], []),
   };
 }

@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.0.9 Custom SVG Geometry Validation)
+
+- Added `src/lib/diagram/__tests__/custom-geometry-validation.test.ts` (**5/5 tests passing**) covering `bar`, `line`, `radar`, `polar`, `heatmap`, `treemap`, and `packet-structure` `customBounds` validation, out-of-bounds, label overlaps, decorative-shape non-false-positives, dense bar chart collisions, and container text overflow.
+- `npm test`: **70/70 tests passing** across 20 suites; `npm run lint`: **0 errors**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.0.8 Centralized AI JSON Parser)
 
 - Added `src/lib/__tests__/json-parser.test.ts` (**6/6 tests passing**) covering plain JSON, markdown-fenced JSON, `json`-tagged fences, prose-wrapped JSON, malformed/empty output errors, and `analyze-run.server.ts` re-export compatibility.

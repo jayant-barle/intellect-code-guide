@@ -371,6 +371,17 @@ export interface PositionedEdge {
   step?: number;
 }
 
+export interface CustomGeometryItem {
+  id: string;
+  kind: "label" | "shape";
+  text?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  containerId?: string;
+}
+
 export interface LayoutResult {
   width: number;
   height: number;
@@ -378,6 +389,7 @@ export interface LayoutResult {
   zones: PositionedZone[];
   edges: PositionedEdge[];
   customSvg: string;
+  customBounds?: CustomGeometryItem[];
   blockRegistry: BlockRegistry;
 }
 

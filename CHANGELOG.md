@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.9] - 2026-12-03
+
+### Added
+
+- Structured `customBounds` geometry metadata on `LayoutResult` (`src/lib/diagram/types.ts`, `src/lib/diagram/layouts.ts`) for `bar`, `waterfall`, `line`, `scatter`, `radar`, `polar`, `heatmap`, `dp-security-matrix`, `treemap`, and `packet-structure`.
+- Extended `validateDiagram` and `validateRawGeometry` (`src/lib/diagram/validator.ts`) to check custom SVG out-of-bounds, overlapping labels, and container text overflow without false positives on decorative shapes.
+- Added regression tests in `src/lib/diagram/__tests__/custom-geometry-validation.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
+
 ## [1.0.8] - 2026-12-03
 
 ### Changed

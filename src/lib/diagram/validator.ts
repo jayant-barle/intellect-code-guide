@@ -2,6 +2,7 @@ import { estimateTextWidth, truncateText } from "./primitives.ts";
 import { renderDiagram, type RenderedDiagram } from "./renderer.ts";
 import { contrastRatio, DEFAULT_PROFILES, GEOMETRY_RULES } from "./tokens.ts";
 import type {
+  CustomGeometryItem,
   DesignProfile,
   DiagramDocument,
   PositionedEdge,
@@ -150,6 +151,64 @@ export function validateDiagram(
         elementIds: [n.id],
         autoFixable: true,
       });
+    }
+  }
+
+  // 2b. Custom SVG structured geometry (charts, matrices, treemaps, bitfields)
+  const customBounds = layout.customBounds ?? [];
+  const customShapeMap = new Map(
+    customBounds.filter((item) => item.kind === "shape").map((item) => [item.id, item]),
+  );
+  const customLabels = customBounds.filter((item) => item.kind === "label");
+
+  for (const item of customBounds) {
+    if (
+      item.x < 0 ||
+      item.y < 0 ||
+      item.x + item.width > layout.width ||
+      item.y + item.height > layout.height
+    ) {
+      findings.push({
+        id: `custom-oob-${item.id}`,
+        category: "out-of-bounds",
+        severity: "error",
+        message: `Custom element "${item.text || item.id}" extends outside canvas (${layout.width}x${layout.height}).`,
+        suggestion: "Expand canvas viewBox or tighten chart margins.",
+        elementIds: [item.id],
+        autoFixable: false,
+      });
+    }
+    if (item.kind === "label" && item.containerId) {
+      const container = customShapeMap.get(item.containerId);
+      if (container && item.width > container.width - 4) {
+        findings.push({
+          id: `custom-overflow-${item.id}`,
+          category: "text-overflow",
+          severity: "warning",
+          message: `Label "${item.text || item.id}" (${item.width}px) exceeds container width (${container.width}px).`,
+          suggestion: "Shorten label or widen container.",
+          elementIds: [item.id, container.id],
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
+  for (let i = 0; i < customLabels.length; i++) {
+    for (let j = i + 1; j < customLabels.length; j++) {
+      const a = customLabels[i];
+      const b = customLabels[j];
+      if (rectsOverlap(a, b, 0)) {
+        findings.push({
+          id: `custom-overlap-${a.id}-${b.id}`,
+          category: "overlap",
+          severity: "warning",
+          message: `Custom labels "${a.text || a.id}" and "${b.text || b.id}" overlap.`,
+          suggestion: "Reduce label density, shorten labels, or use a wider size preset.",
+          elementIds: [a.id, b.id],
+          autoFixable: false,
+        });
+      }
     }
   }
 
@@ -365,6 +424,7 @@ export function validateRawGeometry(
   edges: PositionedEdge[],
   width: number,
   height: number,
+  customBounds: CustomGeometryItem[] = [],
 ): ValidationFinding[] {
   const mockRendered: RenderedDiagram = {
     svg: '<svg role="img" aria-label="check"><title>check</title></svg>',
@@ -376,6 +436,7 @@ export function validateRawGeometry(
       zones: [],
       edges,
       customSvg: "",
+      customBounds,
       blockRegistry: {
         version: "1.0",
         diagramId: "check",
