@@ -36,6 +36,6 @@
 - [x] Verify production build & UI behavior
 
 ## Milestone 7: Developer/Agent CLI, MCP & Final Verification
-- [ ] Implement CLI & MCP tools with path safety
-- [ ] Add CI validation script
-- [ ] Run full regression, typecheck, build, and finalize docs
+- [x] Implement CLI & MCP tools with path safety
+- [x] Add CI validation script
+- [x] Run full regression, typecheck, build, and finalize docs

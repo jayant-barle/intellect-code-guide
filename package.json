@@ -9,6 +9,9 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test src/lib/diagram/__tests__/*.test.ts",
+    "diagram:doctor": "node --experimental-strip-types scripts/diagram-cli.ts doctor",
+    "diagram:check": "node --experimental-strip-types scripts/diagram-cli.ts check",
+    "diagram:mcp": "node --experimental-strip-types src/lib/diagram/mcp-server.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

@@ -2,6 +2,14 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-03
+
+### Added
+- Safe-path developer & agent tools (`src/lib/diagram/tools.ts`): `diagramCheckTool`, `diagramRenderTool`, `diagramExportTool`, and `diagramDoctorTool`.
+- Stdio MCP server (`src/lib/diagram/mcp-server.ts`) and CLI (`scripts/diagram-cli.ts`) with `npm run diagram:doctor`, `diagram:check`, and `diagram:mcp`.
+- Optional CI validation workflow (`.github/workflows/diagram-ci.yml`) and Milestone 7 tests.
+- Complete documentation in `README.md`, `PRD.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `TASKS.md`, `TESTING.md`, and `THIRD_PARTY_LICENSES.md`.
+
 ## [0.7.0] - 2026-12-03
 
 ### Added
