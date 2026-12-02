@@ -1,0 +1,87 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { designProfileSchema, diagramDocumentSchema, DIAGRAM_TYPE_IDS } from "./types";
+
+const generateInputSchema = z.object({
+  prompt: z.string().min(2, "Describe what you want to visualize").max(4000),
+  preferredType: z.enum(DIAGRAM_TYPE_IDS).optional(),
+  profile: designProfileSchema.optional(),
+});
+
+const renderInputSchema = z.object({
+  document: diagramDocumentSchema,
+  profile: designProfileSchema.optional(),
+});
+
+const importInputSchema = z.object({
+  format: z.enum(["mermaid", "drawio", "excalidraw", "plantuml"]),
+  source: z.string().min(1).max(100000),
+  title: z.string().optional(),
+  profile: designProfileSchema.optional(),
+});
+
+export const generateDiagramFn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => generateInputSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { generateDiagramFromPrompt } = await import("./ai.server");
+    const res = await generateDiagramFromPrompt(data.prompt, {
+      preferredType: data.preferredType,
+      profile: data.profile,
+    });
+    return {
+      document: res.document,
+      intent: res.intent,
+      source: res.source,
+      svg: res.rendered.svg,
+      html: res.rendered.html,
+      blockRegistry: res.rendered.blockRegistry,
+      report: res.report,
+      appliedFixes: res.appliedFixes,
+    };
+  });
+
+export const renderDiagramFn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => renderInputSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { renderAndValidateWithAutoFix } = await import("./validator");
+    const { DEFAULT_PROFILES } = await import("./tokens");
+    const res = renderAndValidateWithAutoFix(data.document, data.profile ?? DEFAULT_PROFILES[0]);
+    return {
+      svg: res.rendered.svg,
+      html: res.rendered.html,
+      blockRegistry: res.rendered.blockRegistry,
+      report: res.report,
+      appliedFixes: res.appliedFixes,
+    };
+  });
+
+export const importDiagramFn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => importInputSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { importDiagram } = await import("./importers");
+    const { renderAndValidateWithAutoFix } = await import("./validator");
+    const { DEFAULT_PROFILES } = await import("./tokens");
+
+    const imported = importDiagram(data.format, data.source, data.title);
+    if (!imported.ok || !imported.document) {
+      return {
+        ok: false as const,
+        errors: imported.errors,
+        warnings: imported.warnings,
+        preservedSource: imported.preservedSource,
+      };
+    }
+
+    const res = renderAndValidateWithAutoFix(imported.document, data.profile ?? DEFAULT_PROFILES[0]);
+    return {
+      ok: true as const,
+      document: imported.document,
+      warnings: imported.warnings,
+      preservedSource: imported.preservedSource,
+      svg: res.rendered.svg,
+      html: res.rendered.html,
+      blockRegistry: res.rendered.blockRegistry,
+      report: res.report,
+      appliedFixes: res.appliedFixes,
+    };
+  });

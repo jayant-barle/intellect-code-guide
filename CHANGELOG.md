@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- AI Diagram Intelligence (`src/lib/diagram/ai.server.ts`): intent detection across all 54 types, `ai-gateway.server.ts` integration, deterministic local fallback, and automated validate-fix cycle.
+- TanStack Start server functions (`src/lib/diagram/diagram.functions.ts`) for generation, rendering, and importing.
+- Milestone 5 unit tests (`src/lib/diagram/__tests__/milestone5.test.ts`).
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

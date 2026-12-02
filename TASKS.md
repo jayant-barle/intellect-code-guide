@@ -26,9 +26,9 @@
 - [x] Write & run Milestone 4 tests
 
 ## Milestone 5: AI Diagram Intelligence & Server Integration
-- [ ] Implement AI intent detection + semantic generation + local fallback
-- [ ] Implement TanStack Start server functions & persistence
-- [ ] Write & run Milestone 5 tests
+- [x] Implement AI intent detection + semantic generation + local fallback
+- [x] Implement TanStack Start server functions & persistence
+- [x] Write & run Milestone 5 tests
 
 ## Milestone 6: Native Pylens UI Workspace Integration
 - [ ] Create `/diagrams` route and update `AppSidebar.tsx`
