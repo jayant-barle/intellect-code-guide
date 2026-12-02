@@ -141,7 +141,9 @@ export function generateDiagramLocally(
       type,
       title: prompt.length > 56 ? `${prompt.slice(0, 53)}...` : prompt,
       subtitle: `${getDiagramType(type).name} · Deterministic semantic layout`,
-      explanation: intent.rationale + (intent.recommendOverviewSplit ? " Consider splitting into overview + detail." : ""),
+      explanation:
+        intent.rationale +
+        (intent.recommendOverviewSplit ? " Consider splitting into overview + detail." : ""),
       nodes,
       zones: [],
       edges,
@@ -172,7 +174,8 @@ export async function generateDiagramFromPrompt(
   if (apiKey) {
     try {
       const { generateText, Output } = await import("ai");
-      const { createLovableAiGatewayProvider, ANALYSIS_MODEL } = await import("../ai-gateway.server.ts");
+      const { createLovableAiGatewayProvider, ANALYSIS_MODEL } =
+        await import("../ai-gateway.server.ts");
       const gateway = createLovableAiGatewayProvider(apiKey);
       const meta = getDiagramType(intent.selectedType);
 
@@ -181,7 +184,8 @@ export async function generateDiagramFromPrompt(
         system:
           "You are a senior software architect creating clean, concise semantic diagram models. " +
           "Keep node count <= 10 for clarity, mark 1-2 focal nodes, and return strict JSON matching the schema.",
-        prompt: `Create a "${meta.id}" (${meta.name}) diagram for: "${prompt}".\n` +
+        prompt:
+          `Create a "${meta.id}" (${meta.name}) diagram for: "${prompt}".\n` +
           `Type guidance: ${meta.description}\n` +
           `Include meaningful labels, semantic node kinds (service, database, api, user, server, external, queue, cache, decision), and an explanation of why this visualization fits.`,
         output: Output.object({ schema: diagramDocumentSchema }),

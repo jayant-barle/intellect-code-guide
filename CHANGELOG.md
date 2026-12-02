@@ -2,19 +2,32 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.0.6] - 2026-12-03
+
+### Fixed
+
+- Resolved all remaining 766 ESLint errors (`npm run lint` now passes with **0 errors**, 9 pre-existing warnings):
+  - Fixed `prefer-const` in `src/integrations/supabase/previewAuthStorage.ts` and `src/lib/diagram/validator.ts`.
+  - Replaced `any` payload type with a discriminated union in `src/routes/analyzer.tsx`.
+  - Fixed `no-useless-escape` in `src/lib/diagram/importers.ts`, `src/lib/codebase-analyzer.server.ts`, and `src/lib/test-generator.server.ts`.
+  - Applied Prettier formatting across the codebase using `.prettierrc` (`endOfLine: "auto"`).
+
 ## [1.0.5] - 2026-12-03
 
 ### Fixed
+
 - Added `"endOfLine": "auto"` to `.prettierrc` so Windows CRLF checkouts do not trigger false `prettier/prettier` line-ending errors in `npm run lint`.
 
 ## [1.0.4] - 2026-12-03
 
 ### Removed
+
 - Removed 4 confirmed unused legacy analysis files: `src/lib/analysis.functions.ts`, `src/lib/analysis.server.ts`, `src/components/AnalysisResultView.tsx`, and `src/components/TabMockContent.tsx`.
 
 ## [1.0.3] - 2026-12-03
 
 ### Fixed
+
 - Replaced regex-based Draw.io XML parsing in `src/lib/diagram/importers.ts` with structural parsing via `fast-xml-parser` (`XMLValidator` + `XMLParser` with `processEntities: false`).
 - Added XXE (`<!DOCTYPE`/`<!ENTITY`) rejection, nested group/zone extraction, `<object>`/`<UserObject>` wrapper support, label HTML/script sanitization, and dangling-edge warnings.
 - Added regression tests in `src/lib/diagram/__tests__/drawio-importer.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
@@ -22,12 +35,14 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [1.0.2] - 2026-12-03
 
 ### Fixed
+
 - Replaced read-then-write `analyses.hit_count` increment in `src/lib/analyze.functions.ts` with atomic PostgreSQL RPC `public.increment_analysis_hit(target_id UUID)` (`drizzle/migrations/0001_atomic_increment_analysis_hit.sql`) via `src/lib/cache-hit.server.ts`.
 - Added unit tests in `src/lib/__tests__/cache-hit.test.ts` and updated `ARCHITECTURE.md` and `TESTING.md`.
 
 ## [1.0.1] - 2026-12-03
 
 ### Fixed
+
 - Eliminated `clipped-label` warnings across all 22 horizontal graph types by widening column spacing (`gapX=108`) and centering/clamping edge label masks in open canvas (`src/lib/diagram/layouts.ts`, `src/lib/diagram/primitives.ts`).
 - Clamped `treemap` widths to prevent right-edge overflow and normalized `0..100` coordinates in `quadrant`/`wardley` charts (`src/lib/diagram/layouts.ts`).
 - Added `series` and `packetFields` summaries to `buildVectorPdfBytes` (`src/lib/diagram/exporter.ts`) so chart and bitfield PDF exports include full data.
@@ -37,6 +52,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [1.0.0] - 2026-12-03
 
 ### Added
+
 - Safe-path developer & agent tools (`src/lib/diagram/tools.ts`): `diagramCheckTool`, `diagramRenderTool`, `diagramExportTool`, and `diagramDoctorTool`.
 - Stdio MCP server (`src/lib/diagram/mcp-server.ts`) and CLI (`scripts/diagram-cli.ts`) with `npm run diagram:doctor`, `diagram:check`, and `diagram:mcp`.
 - Optional CI validation workflow (`.github/workflows/diagram-ci.yml`) and Milestone 7 tests.
@@ -45,6 +61,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.7.0] - 2026-12-03
 
 ### Added
+
 - Native PyLens Diagram Studio (`src/components/DiagramStudio.tsx`, `src/routes/diagrams.tsx`) at `/diagrams`.
 - Sidebar navigation entry in `src/components/AppSidebar.tsx` and "Open in Diagram Studio" handoff in `src/components/ApiResultView.tsx`.
 - Full UI controls: NL prompt, 54-type selector, design system & saved profiles, 4-format import, live validation panel, animation mode selector, saved diagrams manager, and HTML/SVG/PNG/PDF/JSON exports.
@@ -52,6 +69,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.6.0] - 2026-12-03
 
 ### Added
+
 - AI Diagram Intelligence (`src/lib/diagram/ai.server.ts`): intent detection across all 54 types, `ai-gateway.server.ts` integration, deterministic local fallback, and automated validate-fix cycle.
 - TanStack Start server functions (`src/lib/diagram/diagram.functions.ts`) for generation, rendering, and importing.
 - Milestone 5 unit tests (`src/lib/diagram/__tests__/milestone5.test.ts`).
@@ -59,6 +77,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.5.0] - 2026-12-03
 
 ### Added
+
 - Import Engine (`src/lib/diagram/importers.ts`) supporting Mermaid, Draw.io XML, Excalidraw JSON, and PlantUML with source preservation and actionable errors.
 - Multi-format Export Service (`src/lib/diagram/exporter.ts`) supporting Standalone HTML, sanitized SVG, configurable-scale PNG, PDF 1.4, and Block Registry JSON.
 - Milestone 4 unit tests (`src/lib/diagram/__tests__/milestone4.test.ts`).
@@ -66,6 +85,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.4.0] - 2026-12-03
 
 ### Added
+
 - Geometry, WCAG contrast, accessibility, and SVG safety validator (`src/lib/diagram/validator.ts`).
 - Automated `renderAndValidateWithAutoFix` cycle for label overflow and SVG sanitization.
 - Milestone 3 unit tests (`src/lib/diagram/__tests__/milestone3.test.ts`).
@@ -73,6 +93,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.3.0] - 2026-12-03
 
 ### Added
+
 - Shared SVG primitives (`src/lib/diagram/primitives.ts`): orthogonal rounded connector router, attach-point fanner, label masks, semantic icons, and node/zone primitives.
 - Deterministic layout-family engine (`src/lib/diagram/layouts.ts`) covering all 54 diagram types with sample presets.
 - Static-first optional animation service (`src/lib/diagram/animation.ts`) with `none`, `reveal`, `step`, and `loop` modes and `prefers-reduced-motion` support.
@@ -81,6 +102,7 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.2.0] - 2026-12-03
 
 ### Added
+
 - Completed codebase audit and architectural integration plan for the Pylens Diagram Design Engine.
 - Added `PRD.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `TASKS.md`, `TESTING.md`, `THIRD_PARTY_LICENSES.md`, and `CHANGELOG.md`.
 - Implemented core diagram semantic schemas (`src/lib/diagram/types.ts`), 54-type Diagram Type Registry (`src/lib/diagram/registry.ts`), and centralized Design Token & Profile system (`src/lib/diagram/tokens.ts`).
@@ -89,4 +111,5 @@ All notable changes to PyLens are documented in this file using [Semantic Versio
 ## [0.1.0] - 2026-10-01
 
 ### Added
+
 - Initial PyLens application with TanStack Start, React 19, Tailwind CSS v4, AI Python Code Analysis, Unit Test Generator, Performance Optimizer, Codebase Analyzer, History & Compare, and Mermaid.js flowchart rendering.

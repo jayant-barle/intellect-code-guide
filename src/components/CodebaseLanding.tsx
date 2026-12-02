@@ -35,7 +35,9 @@ export function CodebaseLanding({
   progressStep,
 }: CodebaseLandingProps) {
   const [gitHubUrl, setGitHubUrl] = useState("https://github.com/pallets/click");
-  const [localPath, setLocalPath] = useState("E:\\Code Tresure\\intellect-code-guide-main\\intellect-code-guide-main");
+  const [localPath, setLocalPath] = useState(
+    "E:\\Code Tresure\\intellect-code-guide-main\\intellect-code-guide-main",
+  );
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -82,8 +84,9 @@ export function CodebaseLanding({
           AI Codebase Analyzer
         </h1>
         <p className="mx-auto max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          Ingest an entire project from a ZIP archive, local folder, or GitHub repository.
-          Performs static AST analysis, framework & dependency mapping, security scanning, and architectural synthesis.
+          Ingest an entire project from a ZIP archive, local folder, or GitHub repository. Performs
+          static AST analysis, framework & dependency mapping, security scanning, and architectural
+          synthesis.
         </p>
       </div>
 
@@ -94,9 +97,7 @@ export function CodebaseLanding({
             <Loader2 className="size-7 animate-spin" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-mono text-base font-bold text-foreground">
-              Analyzing Codebase...
-            </h3>
+            <h3 className="font-mono text-base font-bold text-foreground">Analyzing Codebase...</h3>
             <p className="font-mono text-xs text-neon font-medium">
               {progressStep || "Ingesting project files & mapping AST structure..."}
             </p>
@@ -175,7 +176,8 @@ export function CodebaseLanding({
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Analyzes public GitHub repositories directly. Clones shallow repository tree without credentials.
+                  Analyzes public GitHub repositories directly. Clones shallow repository tree
+                  without credentials.
                 </p>
               </div>
 
@@ -186,9 +188,21 @@ export function CodebaseLanding({
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { name: "pallets/click", url: "https://github.com/pallets/click", desc: "Python CLI Library" },
-                    { name: "encode/starlette", url: "https://github.com/encode/starlette", desc: "ASGI Web Framework" },
-                    { name: "tiangolo/fastapi", url: "https://github.com/fastapi/fastapi", desc: "FastAPI Backend" },
+                    {
+                      name: "pallets/click",
+                      url: "https://github.com/pallets/click",
+                      desc: "Python CLI Library",
+                    },
+                    {
+                      name: "encode/starlette",
+                      url: "https://github.com/encode/starlette",
+                      desc: "ASGI Web Framework",
+                    },
+                    {
+                      name: "tiangolo/fastapi",
+                      url: "https://github.com/fastapi/fastapi",
+                      desc: "FastAPI Backend",
+                    },
                   ].map((s) => (
                     <button
                       key={s.name}

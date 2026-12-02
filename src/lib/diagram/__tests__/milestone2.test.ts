@@ -50,7 +50,10 @@ describe("Milestone 2: Primitives & 54-Type Deterministic Renderer", () => {
 
   it("supports static-first animation modes and prefers-reduced-motion", () => {
     const base = buildSampleDocument("architecture");
-    const stepDoc = { ...base, animation: { mode: "step" as const, stepDurationMs: 480, holdDurationMs: 720 } };
+    const stepDoc = {
+      ...base,
+      animation: { mode: "step" as const, stepDurationMs: 480, holdDurationMs: 720 },
+    };
     const rendered = renderDiagram(stepDoc, DEFAULT_PROFILES[2]);
     assert.ok(rendered.html.includes('data-motion-mode="step"'));
     assert.ok(rendered.html.includes("prefers-reduced-motion: reduce"));

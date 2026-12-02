@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-export type TestCategory =
-  | "Normal"
-  | "Edge Case"
-  | "Invalid Input"
-  | "Exception"
-  | "Boundary";
+export type TestCategory = "Normal" | "Edge Case" | "Invalid Input" | "Exception" | "Boundary";
 
 export interface AstFunctionParam {
   name: string;

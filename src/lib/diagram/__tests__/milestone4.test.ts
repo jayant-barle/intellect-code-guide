@@ -20,7 +20,10 @@ describe("Milestone 4: Import Adapters", () => {
     assert.equal(res.document.edges.length, 2);
     assert.equal(res.document.zones.length, 1);
 
-    const seq = importDiagram("mermaid", "sequenceDiagram\nClient->>API: GET /users\nAPI-->>Client: 200 OK");
+    const seq = importDiagram(
+      "mermaid",
+      "sequenceDiagram\nClient->>API: GET /users\nAPI-->>Client: 200 OK",
+    );
     assert.equal(seq.ok, true);
     assert.equal(seq.document?.type, "sequence");
   });
@@ -46,7 +49,12 @@ describe("Milestone 4: Import Adapters", () => {
         { id: "t1", type: "text", containerId: "r1", text: "API Server" },
         { id: "r2", type: "diamond" },
         { id: "t2", type: "text", containerId: "r2", text: "Cache Hit?" },
-        { id: "a1", type: "arrow", startBinding: { elementId: "r1" }, endBinding: { elementId: "r2" } },
+        {
+          id: "a1",
+          type: "arrow",
+          startBinding: { elementId: "r1" },
+          endBinding: { elementId: "r2" },
+        },
       ],
     });
     const res = importDiagram("excalidraw", json);

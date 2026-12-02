@@ -35,7 +35,9 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
     return (
       <div className="flex h-full min-h-[420px] flex-col items-center justify-center p-8 text-center text-muted-foreground border border-dashed border-border/80 rounded-xl bg-surface/30">
         <FileCode className="size-8 text-muted-foreground/60 mb-2" />
-        <p className="font-mono text-xs">Select any file in the tree to inspect structure, issues, and actions.</p>
+        <p className="font-mono text-xs">
+          Select any file in the tree to inspect structure, issues, and actions.
+        </p>
       </div>
     );
   }
@@ -226,8 +228,8 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
                 className="font-mono text-[10px] px-2 py-0.5 rounded border border-border/50 bg-surface-2 text-foreground/90"
                 title={f.docstring ? `Docstring: ${f.docstring}` : undefined}
               >
-                {f.name}({f.params.slice(0, 3).join(", ")}{f.params.length > 3 ? "..." : ""})
-                {f.returns ? ` -> ${f.returns}` : ""}
+                {f.name}({f.params.slice(0, 3).join(", ")}
+                {f.params.length > 3 ? "..." : ""}){f.returns ? ` -> ${f.returns}` : ""}
               </span>
             ))}
           </div>
@@ -259,7 +261,8 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
           <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center justify-between">
             <span>Dependencies & Imports ({file.imports.length})</span>
             <span className="text-[9px] text-muted-foreground/80">
-              {file.internalImports?.length || 0} local • {file.externalImports?.length || 0} external
+              {file.internalImports?.length || 0} local • {file.externalImports?.length || 0}{" "}
+              external
             </span>
           </div>
           <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1">
@@ -280,7 +283,8 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
 
         {file.issues.length === 0 ? (
           <p className="font-mono text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg">
-            ✓ No security vulnerabilities, potential bugs, or performance issues detected in this file.
+            ✓ No security vulnerabilities, potential bugs, or performance issues detected in this
+            file.
           </p>
         ) : (
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1 scroll-slim">
@@ -291,8 +295,8 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
                   issue.category === "security"
                     ? "border-destructive/30 bg-destructive/5"
                     : issue.category === "bug"
-                    ? "border-amber-500/30 bg-amber-500/5"
-                    : "border-border/60 bg-surface-2/40"
+                      ? "border-amber-500/30 bg-amber-500/5"
+                      : "border-border/60 bg-surface-2/40"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -317,9 +321,7 @@ export function CodebaseFileDetailDrawer({ file, onClose }: CodebaseFileDetailDr
                   </pre>
                 )}
 
-                <div className="text-[10px] text-neon/90 pt-1">
-                  💡 {issue.recommendation}
-                </div>
+                <div className="text-[10px] text-neon/90 pt-1">💡 {issue.recommendation}</div>
               </div>
             ))}
           </div>

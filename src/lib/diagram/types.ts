@@ -242,7 +242,11 @@ export const diagramDocumentSchema = z.object({
       yHigh: z.string(),
     })
     .optional(),
-  animation: animationConfigSchema.default({ mode: "none", stepDurationMs: 480, holdDurationMs: 720 }),
+  animation: animationConfigSchema.default({
+    mode: "none",
+    stepDurationMs: 480,
+    holdDurationMs: 720,
+  }),
 });
 
 export type DiagramDocument = z.infer<typeof diagramDocumentSchema>;

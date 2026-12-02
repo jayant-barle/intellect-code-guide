@@ -1,7 +1,12 @@
 export interface OptimizerSample {
   id: string;
   name: string;
-  category: "Loops & Lookups" | "Invariant Calculation" | "String Operations" | "Recursion & Dynamic" | "Optimal Baseline";
+  category:
+    | "Loops & Lookups"
+    | "Invariant Calculation"
+    | "String Operations"
+    | "Recursion & Dynamic"
+    | "Optimal Baseline";
   description: string;
   code: string;
 }

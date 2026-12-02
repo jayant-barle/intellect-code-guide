@@ -72,7 +72,10 @@ export const importDiagramFn = createServerFn({ method: "POST" })
       };
     }
 
-    const res = renderAndValidateWithAutoFix(imported.document, data.profile ?? DEFAULT_PROFILES[0]);
+    const res = renderAndValidateWithAutoFix(
+      imported.document,
+      data.profile ?? DEFAULT_PROFILES[0],
+    );
     return {
       ok: true as const,
       document: imported.document,

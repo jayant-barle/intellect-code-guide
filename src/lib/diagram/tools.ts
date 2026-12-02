@@ -52,7 +52,7 @@ export function diagramCheckTool(
                 id: "a11y-check",
                 category: "accessibility" as const,
                 severity: "warning" as const,
-                message: "Diagram missing <title> or role=\"img\".",
+                message: 'Diagram missing <title> or role="img".',
                 suggestion: "Re-render through PyLens Diagram Engine.",
                 autoFixable: true,
               },
@@ -102,7 +102,9 @@ export function diagramDoctorTool(workspaceRoot: string) {
   const hasPkg = fs.existsSync(path.join(root, "package.json"));
   const hasDiagramDir = fs.existsSync(path.join(root, "src", "lib", "diagram"));
   const hasAiKey = Boolean(
-    process.env["LOVABLE_API_KEY"] || process.env["OPENAI_API_KEY"] || process.env["GEMINI_API_KEY"],
+    process.env["LOVABLE_API_KEY"] ||
+    process.env["OPENAI_API_KEY"] ||
+    process.env["GEMINI_API_KEY"],
   );
   return {
     ok: hasPkg && hasDiagramDir,

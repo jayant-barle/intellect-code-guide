@@ -493,7 +493,10 @@ function generateLocalOptimizedCode(
   let tradeoffs = "";
 
   // 1. Nested loop common pattern
-  if (code.includes("def find_common") || (code.includes("for x in") && code.includes("for y in"))) {
+  if (
+    code.includes("def find_common") ||
+    (code.includes("for x in") && code.includes("for y in"))
+  ) {
     opt = `def find_common(a, b):
     # Optimized: set conversion provides average O(1) membership lookups
     b_set = set(b)
@@ -574,12 +577,10 @@ def fibonacci(n):
     }
     whyFaster =
       "Unmemoized recursion evaluates redundant subtrees repeatedly, causing O(2ⁿ) exponential growth. @lru_cache stores computed intermediate results, executing each value of n once in O(n) linear time.";
-    tradeoffs =
-      "Uses O(n) auxiliary memory for the memoization cache dictionary.";
+    tradeoffs = "Uses O(n) auxiliary memory for the memoization cache dictionary.";
   } else {
     // Generic fallback: apply list-to-set or comprehension cleanups
-    whyFaster =
-      "Eliminated redundant nested scans and applied memory-efficient data structures.";
+    whyFaster = "Eliminated redundant nested scans and applied memory-efficient data structures.";
     tradeoffs = "Uses minimal auxiliary memory for cached lookups.";
   }
 
@@ -677,7 +678,10 @@ export async function optimizePythonCode(code: string): Promise<PerformanceAnaly
       prompt: buildAiPerformancePrompt(code, staticResult),
     });
 
-    const cleaned = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+    const cleaned = text
+      .replace(/^\s*```(?:json)?/i, "")
+      .replace(/```\s*$/, "")
+      .trim();
     const parsed = JSON.parse(cleaned);
 
     return {
@@ -687,7 +691,8 @@ export async function optimizePythonCode(code: string): Promise<PerformanceAnaly
         ...staticResult.complexity,
         potentialTime: parsed.potential_time || staticResult.complexity.potentialTime,
         potentialSpace: parsed.potential_space || staticResult.complexity.potentialSpace,
-        scalabilityVerdict: parsed.scalability_verdict || staticResult.complexity.scalabilityVerdict,
+        scalabilityVerdict:
+          parsed.scalability_verdict || staticResult.complexity.scalabilityVerdict,
       },
       optimizedCode: parsed.optimized_code || staticResult.optimizedCode,
       aiExplanation: {
@@ -698,7 +703,10 @@ export async function optimizePythonCode(code: string): Promise<PerformanceAnaly
       },
     };
   } catch (err) {
-    console.warn("[Performance AI] Cloud AI failed or unconfigured, using local optimizer engine:", err);
+    console.warn(
+      "[Performance AI] Cloud AI failed or unconfigured, using local optimizer engine:",
+      err,
+    );
     return generateLocalOptimizedCode(code, staticResult);
   }
 }
@@ -911,10 +919,11 @@ if __name__ == "__main__":
       TMP: tempDir,
     };
 
-    const { stdout, stderr, exitCode } = await runPythonProcess(
-      ["benchmark_runner.py"],
-      { cwd: tempDir, env: cleanEnv, timeoutMs: 8000 },
-    );
+    const { stdout, stderr, exitCode } = await runPythonProcess(["benchmark_runner.py"], {
+      cwd: tempDir,
+      env: cleanEnv,
+      timeoutMs: 8000,
+    });
 
     const sMarker = "__BENCHMARK_RESULTS_START__";
     const eMarker = "__BENCHMARK_RESULTS_END__";

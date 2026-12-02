@@ -1,4 +1,13 @@
-import { Check, CheckCircle2, FileCheck, HelpCircle, Layers, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  FileCheck,
+  HelpCircle,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Wand2,
+} from "lucide-react";
 import type { AiOptimizationExplanation } from "@/lib/optimizer-types";
 
 interface OptimizationExplanationCardProps {
@@ -17,9 +26,7 @@ export function OptimizationExplanationCard({
           <CheckCircle2 className="size-4" />
           Optimal Implementation Confirmed
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {explanation.whyFaster}
-        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{explanation.whyFaster}</p>
       </div>
     );
   }
@@ -54,9 +61,7 @@ export function OptimizationExplanationCard({
               <Layers className="size-3.5" />
               Memory & Algorithmic Trade-offs
             </div>
-            <p className="text-muted-foreground leading-relaxed pl-5">
-              {explanation.tradeoffs}
-            </p>
+            <p className="text-muted-foreground leading-relaxed pl-5">{explanation.tradeoffs}</p>
           </div>
         )}
 

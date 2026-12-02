@@ -64,7 +64,11 @@ function segmentsIntersect(
   return false;
 }
 
-export function sanitizeSvgSafety(svg: string): { safe: boolean; findings: ValidationFinding[]; sanitized: string } {
+export function sanitizeSvgSafety(svg: string): {
+  safe: boolean;
+  findings: ValidationFinding[];
+  sanitized: string;
+} {
   const findings: ValidationFinding[] = [];
   let sanitized = svg;
 
@@ -250,7 +254,7 @@ export function validateDiagram(
       id: "a11y-svg-meta",
       category: "accessibility",
       severity: "error",
-      message: "SVG is missing <title>, role=\"img\", or aria-label.",
+      message: 'SVG is missing <title>, role="img", or aria-label.',
       suggestion: "Include accessible SVG metadata on the root <svg> element.",
       autoFixable: true,
     });
@@ -296,7 +300,7 @@ export function renderAndValidateWithAutoFix(
   report: ValidationReport;
   appliedFixes: string[];
 } {
-  let workingDoc: DiagramDocument = {
+  const workingDoc: DiagramDocument = {
     ...doc,
     nodes: doc.nodes.map((n) => ({ ...n })),
     edges: doc.edges.map((e) => ({ ...e })),

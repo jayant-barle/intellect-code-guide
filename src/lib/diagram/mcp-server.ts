@@ -1,5 +1,10 @@
 import readline from "node:readline";
-import { diagramCheckTool, diagramDoctorTool, diagramExportTool, diagramRenderTool } from "./tools.ts";
+import {
+  diagramCheckTool,
+  diagramDoctorTool,
+  diagramExportTool,
+  diagramRenderTool,
+} from "./tools.ts";
 import type { ExportFormat } from "./exporter.ts";
 
 const WORKSPACE_ROOT = process.cwd();
@@ -7,7 +12,8 @@ const WORKSPACE_ROOT = process.cwd();
 const TOOLS = [
   {
     name: "diagram_check",
-    description: "Validate a diagram JSON/SVG/HTML file for geometry, accessibility, and SVG safety.",
+    description:
+      "Validate a diagram JSON/SVG/HTML file for geometry, accessibility, and SVG safety.",
     inputSchema: {
       type: "object",
       properties: { path: { type: "string" } },
@@ -59,9 +65,15 @@ function handleRequest(msg: { id?: unknown; method: string; params?: Record<stri
     const args = (msg.params?.arguments || {}) as Record<string, string>;
     let data: unknown;
     if (name === "diagram_check") data = diagramCheckTool(WORKSPACE_ROOT, args.path);
-    else if (name === "diagram_render") data = diagramRenderTool(WORKSPACE_ROOT, args.inputPath, args.outputPath);
+    else if (name === "diagram_render")
+      data = diagramRenderTool(WORKSPACE_ROOT, args.inputPath, args.outputPath);
     else if (name === "diagram_export") {
-      data = diagramExportTool(WORKSPACE_ROOT, args.inputPath, args.outputPath, args.format as ExportFormat);
+      data = diagramExportTool(
+        WORKSPACE_ROOT,
+        args.inputPath,
+        args.outputPath,
+        args.format as ExportFormat,
+      );
     } else if (name === "diagram_doctor") data = diagramDoctorTool(WORKSPACE_ROOT);
     else throw new Error(`Unknown tool: ${name}`);
 

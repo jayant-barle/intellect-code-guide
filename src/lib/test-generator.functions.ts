@@ -61,10 +61,5 @@ export const explainFailureFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => explainFixInputSchema.parse(data))
   .handler(async ({ data }): Promise<SuggestedFix> => {
     const { analyzeFailureAndSuggestFix } = await import("./test-generator.server");
-    return analyzeFailureAndSuggestFix(
-      data.code,
-      data.testCode,
-      data.testName,
-      data.errorMessage,
-    );
+    return analyzeFailureAndSuggestFix(data.code, data.testCode, data.testName, data.errorMessage);
   });

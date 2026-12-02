@@ -1,4 +1,9 @@
-import { DIAGRAM_TYPE_IDS, type DiagramCategory, type DiagramTypeId, type LayoutFamily } from "./types.ts";
+import {
+  DIAGRAM_TYPE_IDS,
+  type DiagramCategory,
+  type DiagramTypeId,
+  type LayoutFamily,
+} from "./types.ts";
 
 export interface DiagramTypeMeta {
   id: DiagramTypeId;
@@ -22,14 +27,24 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     whenToUse: "System topology, microservices, cloud infrastructure, request paths.",
     complexityBudget: { maxNodes: 14, recommendedNodes: 8 },
     variants: ["standard", "containment", "secure-paved-road"],
-    keywords: ["system", "architecture", "service", "api", "database", "cache", "backend", "frontend"],
+    keywords: [
+      "system",
+      "architecture",
+      "service",
+      "api",
+      "database",
+      "cache",
+      "backend",
+      "frontend",
+    ],
   },
   "architecture-delta": {
     id: "architecture-delta",
     name: "Architecture Delta",
     category: "architecture-system",
     layoutFamily: "delta",
-    description: "Structural change between synchronized Before / After topologies with a Changes ledger.",
+    description:
+      "Structural change between synchronized Before / After topologies with a Changes ledger.",
     whenToUse: "Migrations, refactors, before/after system topology comparisons.",
     complexityBudget: { maxNodes: 14, recommendedNodes: 8 },
     variants: ["side-by-side", "delta-ledger"],
@@ -161,7 +176,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Polar Chart",
     category: "charts-quantitative",
     layoutFamily: "radial-chart",
-    description: "Quantitative series across cyclic categories (angle = category, radius = magnitude).",
+    description:
+      "Quantitative series across cyclic categories (angle = category, radius = magnitude).",
     whenToUse: "Seasonal/cyclic metrics, radial lollipop, directional distributions.",
     complexityBudget: { maxNodes: 16, recommendedNodes: 8 },
     variants: ["polar-area", "radial-lollipop"],
@@ -172,7 +188,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Loop / Flywheel",
     category: "behavior-flow",
     layoutFamily: "radial-chart",
-    description: "Reinforcing cycle where the last step feeds the first and a hub accumulates state.",
+    description:
+      "Reinforcing cycle where the last step feeds the first and a hub accumulates state.",
     whenToUse: "Growth flywheels, feedback loops, continuous improvement cycles.",
     complexityBudget: { maxNodes: 8, recommendedNodes: 5 },
     variants: ["flywheel", "feedback-loop"],
@@ -216,7 +233,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Layer Stack",
     category: "architecture-system",
     layoutFamily: "layers-medallion",
-    description: "Stacked abstraction levels, governance catalogs, or compensating security layers.",
+    description:
+      "Stacked abstraction levels, governance catalogs, or compensating security layers.",
     whenToUse: "OSI/software stacks, defense-in-depth, platform abstractions.",
     complexityBudget: { maxNodes: 12, recommendedNodes: 6 },
     variants: ["stack", "governance-catalog", "compensating-security"],
@@ -227,7 +245,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Exploded Diagram",
     category: "specialized-engineering",
     layoutFamily: "axonometric",
-    description: "Parts of one object pulled apart along an isometric axis (teardown or assembly order).",
+    description:
+      "Parts of one object pulled apart along an isometric axis (teardown or assembly order).",
     whenToUse: "Hardware/software teardown, layered assembly, component stack.",
     complexityBudget: { maxNodes: 10, recommendedNodes: 5 },
     variants: ["vertical-exploded", "isometric"],
@@ -315,7 +334,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Line Chart",
     category: "charts-quantitative",
     layoutFamily: "cartesian-chart",
-    description: "Continuous trends over time, slopegraph, ridgeline, streamgraph, and bump variants.",
+    description:
+      "Continuous trends over time, slopegraph, ridgeline, streamgraph, and bump variants.",
     whenToUse: "Time-series metrics, rank changes (bump), two-state shifts (slopegraph).",
     complexityBudget: { maxNodes: 30, recommendedNodes: 12 },
     variants: ["line", "slopegraph", "ridgeline", "streamgraph", "bump"],
@@ -337,7 +357,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Scatter Plot",
     category: "charts-quantitative",
     layoutFamily: "cartesian-chart",
-    description: "Correlation/distribution of variables; includes bubble, beeswarm, and box plot variants.",
+    description:
+      "Correlation/distribution of variables; includes bubble, beeswarm, and box plot variants.",
     whenToUse: "Latency vs throughput, outlier detection, distribution comparisons.",
     complexityBudget: { maxNodes: 40, recommendedNodes: 16 },
     variants: ["scatter", "bubble", "beeswarm", "box-plot"],
@@ -370,7 +391,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Medallion Architecture",
     category: "data-modeling",
     layoutFamily: "layers-medallion",
-    description: "Multi-tier data lakehouse storage (Bronze → Silver → Gold) with quality & access policies.",
+    description:
+      "Multi-tier data lakehouse storage (Bronze → Silver → Gold) with quality & access policies.",
     whenToUse: "Data lakehouse pipelines, ETL/ELT quality tiers.",
     complexityBudget: { maxNodes: 12, recommendedNodes: 6 },
     variants: ["bronze-silver-gold", "lakehouse"],
@@ -381,7 +403,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Data Flow",
     category: "data-modeling",
     layoutFamily: "topology",
-    description: "Role-scoped data flow, fan-in queues, bottlenecks, and unstructured-to-structured pipelines.",
+    description:
+      "Role-scoped data flow, fan-in queues, bottlenecks, and unstructured-to-structured pipelines.",
     whenToUse: "Data pipelines, queue bottlenecks, stream processing, ingestion.",
     complexityBudget: { maxNodes: 14, recommendedNodes: 8 },
     variants: ["pipeline", "fan-in-queue", "artifact-transform"],
@@ -425,7 +448,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Fishbone",
     category: "planning-product",
     layoutFamily: "hierarchy-tree",
-    description: "Causes of one observed effect grouped by category (Ishikawa root-cause analysis).",
+    description:
+      "Causes of one observed effect grouped by category (Ishikawa root-cause analysis).",
     whenToUse: "Incident RCA, bug postmortems, quality defect analysis.",
     complexityBudget: { maxNodes: 18, recommendedNodes: 10 },
     variants: ["ishikawa", "rca"],
@@ -469,7 +493,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Service Blueprint",
     category: "planning-product",
     layoutFamily: "swimlane-blueprint",
-    description: "Customer actions vs frontstage/backstage service layers separated by line of visibility.",
+    description:
+      "Customer actions vs frontstage/backstage service layers separated by line of visibility.",
     whenToUse: "Service design, support operations, omnichannel delivery.",
     complexityBudget: { maxNodes: 16, recommendedNodes: 9 },
     variants: ["line-of-visibility", "support-ops"],
@@ -480,7 +505,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Deployment Diagram",
     category: "architecture-system",
     layoutFamily: "topology",
-    description: "Where software runs: availability zones, hosts, containers, artifacts, replicas, ports.",
+    description:
+      "Where software runs: availability zones, hosts, containers, artifacts, replicas, ports.",
     whenToUse: "Kubernetes topology, cloud VPC/region deployment, multi-AZ infra.",
     complexityBudget: { maxNodes: 16, recommendedNodes: 9 },
     variants: ["kubernetes", "multi-az"],
@@ -546,7 +572,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Requirement Traceability",
     category: "specialized-engineering",
     layoutFamily: "layers-medallion",
-    description: "Source requirements, design elements, and tests linked by stable IDs with gaps explicit.",
+    description:
+      "Source requirements, design elements, and tests linked by stable IDs with gaps explicit.",
     whenToUse: "Safety-critical compliance, spec-to-test coverage audits.",
     complexityBudget: { maxNodes: 18, recommendedNodes: 9 },
     variants: ["3-tier-trace"],
@@ -601,7 +628,8 @@ export const DIAGRAM_TYPE_REGISTRY: Record<DiagramTypeId, DiagramTypeMeta> = {
     name: "Procedure Chart",
     category: "specialized-engineering",
     layoutFamily: "swimlane-blueprint",
-    description: "People and paperwork through an administrative procedure (handoffs, delays, inspections, filing).",
+    description:
+      "People and paperwork through an administrative procedure (handoffs, delays, inspections, filing).",
     whenToUse: "SOPs, administrative audits, AFMAN 38-102 process charts.",
     complexityBudget: { maxNodes: 16, recommendedNodes: 9 },
     variants: ["afman-38-102", "sop"],

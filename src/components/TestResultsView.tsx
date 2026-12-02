@@ -50,7 +50,9 @@ export function TestResultsView({
           <Play className="size-6 ml-0.5" />
         </div>
         <div className="space-y-1 max-w-sm">
-          <h4 className="font-mono text-sm font-semibold text-foreground">Ready to Execute Tests</h4>
+          <h4 className="font-mono text-sm font-semibold text-foreground">
+            Ready to Execute Tests
+          </h4>
           <p className="text-xs text-muted-foreground">
             Execute the generated pytest suite in an isolated, secure sandbox workspace.
           </p>
@@ -88,8 +90,7 @@ export function TestResultsView({
 
   const { summary, duration, tests, stdout, stderr, exitCode, securityAudit } = results;
   const isAllPassed = summary.failed === 0 && summary.errors === 0 && summary.passed > 0;
-  const passRate =
-    summary.total > 0 ? Math.round((summary.passed / summary.total) * 100) : 0;
+  const passRate = summary.total > 0 ? Math.round((summary.passed / summary.total) * 100) : 0;
 
   const filteredTests = tests.filter((t) => {
     if (filter === "passed") return t.outcome === "passed";
@@ -124,8 +125,8 @@ export function TestResultsView({
           isAllPassed
             ? "border-emerald-500/40 bg-emerald-500/10"
             : summary.failed > 0
-            ? "border-destructive/40 bg-destructive/10"
-            : "border-amber-500/40 bg-amber-500/10"
+              ? "border-destructive/40 bg-destructive/10"
+              : "border-amber-500/40 bg-amber-500/10"
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -135,15 +136,11 @@ export function TestResultsView({
                 isAllPassed
                   ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-400"
                   : summary.failed > 0
-                  ? "border-destructive/50 bg-destructive/20 text-destructive"
-                  : "border-amber-500/50 bg-amber-500/20 text-amber-400"
+                    ? "border-destructive/50 bg-destructive/20 text-destructive"
+                    : "border-amber-500/50 bg-amber-500/20 text-amber-400"
               }`}
             >
-              {isAllPassed ? (
-                <CheckCircle2 className="size-5" />
-              ) : (
-                <XCircle className="size-5" />
-              )}
+              {isAllPassed ? <CheckCircle2 className="size-5" /> : <XCircle className="size-5" />}
             </div>
             <div>
               <h3 className="font-mono text-sm font-semibold text-foreground">
@@ -185,7 +182,9 @@ export function TestResultsView({
         <div
           onClick={() => setFilter("all")}
           className={`cursor-pointer rounded-lg border p-2.5 text-center transition-colors ${
-            filter === "all" ? "border-neon bg-neon/10" : "border-border bg-surface hover:bg-surface-2"
+            filter === "all"
+              ? "border-neon bg-neon/10"
+              : "border-border bg-surface hover:bg-surface-2"
           }`}
         >
           <div className="font-mono text-lg font-bold text-foreground">{summary.total}</div>
@@ -243,8 +242,8 @@ export function TestResultsView({
               test.outcome === "passed"
                 ? "border-emerald-500/25"
                 : test.outcome === "failed"
-                ? "border-destructive/40"
-                : "border-amber-500/40"
+                  ? "border-destructive/40"
+                  : "border-amber-500/40"
             }`}
           >
             <div className="flex items-center justify-between p-3 select-none">
@@ -306,55 +305,58 @@ export function TestResultsView({
                 )}
 
                 {/* Suggested Fix */}
-                {test.suggestedFix && test.suggestedFix.fixedFullCode !== test.suggestedFix.beforeCode && (
-                  <div className="rounded border border-neon/30 bg-neon/5 p-3 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-neon">
-                        <Wand2 className="size-3.5" />
-                        Suggested Fix to Pass Test
+                {test.suggestedFix &&
+                  test.suggestedFix.fixedFullCode !== test.suggestedFix.beforeCode && (
+                    <div className="rounded border border-neon/30 bg-neon/5 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-neon">
+                          <Wand2 className="size-3.5" />
+                          Suggested Fix to Pass Test
+                        </div>
+                        {onApplyFix && (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              handleApplyFix(test.name, test.suggestedFix!.fixedFullCode)
+                            }
+                            className="h-7 gap-1 font-mono text-xs bg-neon text-background hover:bg-neon/90"
+                          >
+                            {appliedFixTest === test.name ? (
+                              <>
+                                <Check className="size-3" />
+                                Applied!
+                              </>
+                            ) : (
+                              <>
+                                <Wand2 className="size-3" />
+                                Apply Fix to Code
+                              </>
+                            )}
+                          </Button>
+                        )}
                       </div>
-                      {onApplyFix && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleApplyFix(test.name, test.suggestedFix!.fixedFullCode)}
-                          className="h-7 gap-1 font-mono text-xs bg-neon text-background hover:bg-neon/90"
-                        >
-                          {appliedFixTest === test.name ? (
-                            <>
-                              <Check className="size-3" />
-                              Applied!
-                            </>
-                          ) : (
-                            <>
-                              <Wand2 className="size-3" />
-                              Apply Fix to Code
-                            </>
-                          )}
-                        </Button>
-                      )}
-                    </div>
 
-                    {/* Diff Preview */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
-                      <div className="rounded border border-destructive/30 bg-destructive/10 p-2">
-                        <div className="text-[9px] uppercase tracking-wider text-destructive mb-1 font-semibold">
-                          Current Code:
+                      {/* Diff Preview */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
+                        <div className="rounded border border-destructive/30 bg-destructive/10 p-2">
+                          <div className="text-[9px] uppercase tracking-wider text-destructive mb-1 font-semibold">
+                            Current Code:
+                          </div>
+                          <pre className="text-destructive-foreground overflow-x-auto">
+                            <code>{test.suggestedFix.beforeCode}</code>
+                          </pre>
                         </div>
-                        <pre className="text-destructive-foreground overflow-x-auto">
-                          <code>{test.suggestedFix.beforeCode}</code>
-                        </pre>
-                      </div>
-                      <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-2">
-                        <div className="text-[9px] uppercase tracking-wider text-emerald-400 mb-1 font-semibold">
-                          Proposed Fix:
+                        <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-2">
+                          <div className="text-[9px] uppercase tracking-wider text-emerald-400 mb-1 font-semibold">
+                            Proposed Fix:
+                          </div>
+                          <pre className="text-emerald-400 overflow-x-auto">
+                            <code>{test.suggestedFix.afterCode}</code>
+                          </pre>
                         </div>
-                        <pre className="text-emerald-400 overflow-x-auto">
-                          <code>{test.suggestedFix.afterCode}</code>
-                        </pre>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             )}
           </div>
@@ -390,7 +392,9 @@ export function TestResultsView({
         {showRawOutput && (
           <div className="border-t border-border/60 bg-black/80 p-3 space-y-2 animate-in fade-in-50 duration-150">
             <div className="flex items-center justify-between pb-1">
-              <span className="font-mono text-[10px] text-muted-foreground">Terminal Stdout & Stderr</span>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                Terminal Stdout & Stderr
+              </span>
               <Button
                 variant="ghost"
                 size="sm"

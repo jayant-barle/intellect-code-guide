@@ -31,7 +31,11 @@ export function CodebaseFileTree({
     const isSelected = selectedPath === node.path;
     const fileDetail = filesMap[node.path];
     const issues = node.issuesSummary;
-    const totalIssues = (issues?.bugs || 0) + (issues?.security || 0) + (issues?.performance || 0) + (issues?.quality || 0);
+    const totalIssues =
+      (issues?.bugs || 0) +
+      (issues?.security || 0) +
+      (issues?.performance || 0) +
+      (issues?.quality || 0);
 
     return (
       <div
@@ -43,7 +47,9 @@ export function CodebaseFileTree({
         }`}
       >
         <div className="flex items-center gap-2 truncate">
-          <FileCode className={`size-3.5 shrink-0 ${isSelected ? "text-neon" : "text-muted-foreground"}`} />
+          <FileCode
+            className={`size-3.5 shrink-0 ${isSelected ? "text-neon" : "text-muted-foreground"}`}
+          />
           <span className="truncate">{node.name}</span>
         </div>
 
@@ -52,13 +58,22 @@ export function CodebaseFileTree({
           {totalIssues > 0 && (
             <div className="flex items-center gap-0.5">
               {(issues?.security || 0) > 0 && (
-                <span className="size-2 rounded-full bg-destructive inline-block" title={`${issues?.security} security issue(s)`} />
+                <span
+                  className="size-2 rounded-full bg-destructive inline-block"
+                  title={`${issues?.security} security issue(s)`}
+                />
               )}
               {(issues?.bugs || 0) > 0 && (
-                <span className="size-2 rounded-full bg-amber-500 inline-block" title={`${issues?.bugs} bug(s)`} />
+                <span
+                  className="size-2 rounded-full bg-amber-500 inline-block"
+                  title={`${issues?.bugs} bug(s)`}
+                />
               )}
               {(issues?.performance || 0) > 0 && (
-                <span className="size-2 rounded-full bg-cyan-400 inline-block" title={`${issues?.performance} performance opportunity(s)`} />
+                <span
+                  className="size-2 rounded-full bg-cyan-400 inline-block"
+                  title={`${issues?.performance} performance opportunity(s)`}
+                />
               )}
             </div>
           )}

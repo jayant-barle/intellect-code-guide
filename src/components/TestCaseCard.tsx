@@ -22,10 +22,7 @@ interface TestCaseCardProps {
   duration?: number;
 }
 
-const CATEGORY_COLORS: Record<
-  TestCategory,
-  { bg: string; text: string; border: string }
-> = {
+const CATEGORY_COLORS: Record<TestCategory, { bg: string; text: string; border: string }> = {
   Normal: {
     bg: "bg-emerald-500/10",
     text: "text-emerald-400",
@@ -76,10 +73,10 @@ export function TestCaseCard({ testCase, status, duration }: TestCaseCardProps) 
         status === "passed"
           ? "border-emerald-500/30 hover:border-emerald-500/50"
           : status === "failed"
-          ? "border-destructive/40 hover:border-destructive/60"
-          : status === "error"
-          ? "border-amber-500/40 hover:border-amber-500/60"
-          : "border-border hover:border-border/80"
+            ? "border-destructive/40 hover:border-destructive/60"
+            : status === "error"
+              ? "border-amber-500/40 hover:border-amber-500/60"
+              : "border-border hover:border-border/80"
       }`}
     >
       <div
@@ -88,9 +85,7 @@ export function TestCaseCard({ testCase, status, duration }: TestCaseCardProps) 
       >
         <div className="space-y-1.5 flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-semibold text-foreground">
-              {testCase.name}
-            </span>
+            <span className="font-mono text-xs font-semibold text-foreground">{testCase.name}</span>
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium border ${colors.bg} ${colors.text} ${colors.border}`}
             >
@@ -122,8 +117,8 @@ export function TestCaseCard({ testCase, status, duration }: TestCaseCardProps) 
                   testCase.expectedOutput.includes("Determined")
                     ? "text-muted-foreground italic text-[10px]"
                     : testCase.expectedOutput.includes("Raises")
-                    ? "text-rose-400 font-medium"
-                    : "text-neon font-medium"
+                      ? "text-rose-400 font-medium"
+                      : "text-neon font-medium"
                 }`}
                 title={testCase.expectedOutput}
               >

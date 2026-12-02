@@ -30,7 +30,10 @@ describe("TASK 02: Atomic Analysis Cache Hit Counting", () => {
   it("handles RPC errors explicitly without reporting success", async () => {
     const failingClient: CacheHitRpcClient = {
       async rpc() {
-        return { data: null, error: { message: "permission denied for function increment_analysis_hit" } };
+        return {
+          data: null,
+          error: { message: "permission denied for function increment_analysis_hit" },
+        };
       },
     };
 
@@ -56,7 +59,10 @@ describe("TASK 02: Atomic Analysis Cache Hit Counting", () => {
       path.resolve(process.cwd(), "src/lib/analyze.functions.ts"),
       "utf8",
     );
-    assert.ok(!src.includes("cached.hit_count"), "Old read-then-write cached.hit_count still present");
+    assert.ok(
+      !src.includes("cached.hit_count"),
+      "Old read-then-write cached.hit_count still present",
+    );
     assert.ok(src.includes("recordCacheHit"), "Expected atomic recordCacheHit usage");
   });
 });

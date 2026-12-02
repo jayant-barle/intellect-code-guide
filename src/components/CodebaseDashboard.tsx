@@ -82,14 +82,10 @@ export function CodebaseDashboard({
   const downloadReport = () => {
     try {
       const dataStr =
-        "data:text/json;charset=utf-8," +
-        encodeURIComponent(JSON.stringify(result, null, 2));
+        "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(result, null, 2));
       const downloadAnchor = document.createElement("a");
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute(
-        "download",
-        `${result.projectName}-codebase-analysis.json`,
-      );
+      downloadAnchor.setAttribute("download", `${result.projectName}-codebase-analysis.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -167,17 +163,11 @@ export function CodebaseDashboard({
 
   // Total parsed functions and classes
   const totalFunctions = useMemo(() => {
-    return Object.values(result.files).reduce(
-      (sum, f) => sum + (f.functions?.length || 0),
-      0,
-    );
+    return Object.values(result.files).reduce((sum, f) => sum + (f.functions?.length || 0), 0);
   }, [result.files]);
 
   const totalClasses = useMemo(() => {
-    return Object.values(result.files).reduce(
-      (sum, f) => sum + (f.classes?.length || 0),
-      0,
-    );
+    return Object.values(result.files).reduce((sum, f) => sum + (f.classes?.length || 0), 0);
   }, [result.files]);
 
   // List of functions without tests
@@ -235,7 +225,8 @@ export function CodebaseDashboard({
             </Badge>
           </div>
           <p className="font-mono text-xs text-muted-foreground">
-            {result.overview.totalLinesOfCode.toLocaleString()} lines of code analyzed across {result.overview.totalDirectories} directories
+            {result.overview.totalLinesOfCode.toLocaleString()} lines of code analyzed across{" "}
+            {result.overview.totalDirectories} directories
           </p>
         </div>
 
@@ -248,9 +239,7 @@ export function CodebaseDashboard({
               disabled={isRefreshing}
               className="h-8 gap-1.5 font-mono text-xs"
             >
-              <RefreshCw
-                className={`size-3.5 ${isRefreshing ? "animate-spin text-neon" : ""}`}
-              />
+              <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin text-neon" : ""}`} />
               {isRefreshing ? "Refreshing..." : "Re-analyze"}
             </Button>
           )}
@@ -280,9 +269,7 @@ export function CodebaseDashboard({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Total Files
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Total Files</span>
             <FileCode className="size-3.5 text-neon" />
           </div>
           <div className="font-mono text-2xl font-bold text-foreground">
@@ -295,9 +282,7 @@ export function CodebaseDashboard({
 
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Languages
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Languages</span>
             <Code2 className="size-3.5 text-blue-400" />
           </div>
           <div className="font-mono text-2xl font-bold text-foreground">
@@ -310,14 +295,10 @@ export function CodebaseDashboard({
 
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Functions
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Functions</span>
             <Terminal className="size-3.5 text-emerald-400" />
           </div>
-          <div className="font-mono text-2xl font-bold text-foreground">
-            {totalFunctions}
-          </div>
+          <div className="font-mono text-2xl font-bold text-foreground">{totalFunctions}</div>
           <div className="mt-1 font-mono text-[10px] text-muted-foreground">
             {totalClasses} classes parsed
           </div>
@@ -325,9 +306,7 @@ export function CodebaseDashboard({
 
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Dependencies
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Dependencies</span>
             <Package className="size-3.5 text-purple-400" />
           </div>
           <div className="font-mono text-2xl font-bold text-foreground">
@@ -340,9 +319,7 @@ export function CodebaseDashboard({
 
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Tests
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Tests</span>
             <FlaskConical className="size-3.5 text-amber-400" />
           </div>
           <div className="font-mono text-2xl font-bold text-foreground">
@@ -355,14 +332,10 @@ export function CodebaseDashboard({
 
         <div className="rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-colors hover:border-border/80">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              Total Issues
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider">Total Issues</span>
             <AlertTriangle className="size-3.5 text-red-400" />
           </div>
-          <div className="font-mono text-2xl font-bold text-foreground">
-            {allIssues.length}
-          </div>
+          <div className="font-mono text-2xl font-bold text-foreground">{allIssues.length}</div>
           <div className="mt-1 font-mono text-[10px] text-muted-foreground">
             {result.security.issues.length} sec • {result.bugs.issues.length} bugs
           </div>
@@ -370,11 +343,7 @@ export function CodebaseDashboard({
       </div>
 
       {/* Main Analysis Tabs */}
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full space-y-4"
-      >
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
         <div className="overflow-x-auto pb-1">
           <TabsList className="bg-surface border border-border p-1 h-auto flex flex-nowrap min-w-max">
             <TabsTrigger
@@ -403,7 +372,10 @@ export function CodebaseDashboard({
               <Network className="size-3.5 text-purple-400" />
               Dependencies
               {result.moduleDependencies.circularDependencies.length > 0 && (
-                <Badge variant="outline" className="ml-1 text-[10px] px-1 py-0 border-red-500/30 text-red-400 bg-red-500/10">
+                <Badge
+                  variant="outline"
+                  className="ml-1 text-[10px] px-1 py-0 border-red-500/30 text-red-400 bg-red-500/10"
+                >
                   {result.moduleDependencies.circularDependencies.length} cycles
                 </Badge>
               )}
@@ -542,7 +514,8 @@ export function CodebaseDashboard({
               {result.aiSummary.keyConcerns && result.aiSummary.keyConcerns.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="font-mono text-xs font-semibold text-foreground flex items-center gap-1.5">
-                    <AlertTriangle className="size-3.5 text-amber-400" /> Key Areas Requiring Attention:
+                    <AlertTriangle className="size-3.5 text-amber-400" /> Key Areas Requiring
+                    Attention:
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {result.aiSummary.keyConcerns.map((item, idx) => (
@@ -618,9 +591,7 @@ export function CodebaseDashboard({
                         className="size-2.5 rounded-full"
                         style={{ backgroundColor: lang.color || "#10b981" }}
                       />
-                      <span className="text-foreground font-medium">
-                        {lang.name}
-                      </span>
+                      <span className="text-foreground font-medium">{lang.name}</span>
                       {!lang.analysisSupported && (
                         <span className="text-[10px] text-muted-foreground/80 italic">
                           (limited deep analysis)
@@ -671,7 +642,10 @@ export function CodebaseDashboard({
                           {fw.category}
                         </Badge>
                       </div>
-                      <p className="font-mono text-[10px] text-muted-foreground truncate" title={fw.evidence}>
+                      <p
+                        className="font-mono text-[10px] text-muted-foreground truncate"
+                        title={fw.evidence}
+                      >
                         Evidence: {fw.evidence}
                       </p>
                     </div>
@@ -693,7 +667,8 @@ export function CodebaseDashboard({
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Heavy build artifacts, binary vendor directories, and secrets (.env) were automatically filtered to protect security and token budgets.
+              Heavy build artifacts, binary vendor directories, and secrets (.env) were
+              automatically filtered to protect security and token budgets.
             </p>
 
             {result.ignoredSummary.categories.length === 0 ? (
@@ -707,9 +682,7 @@ export function CodebaseDashboard({
                     key={item.name}
                     className="flex items-center justify-between p-2 rounded-md bg-surface-2/40 border border-border/50 text-xs font-mono"
                   >
-                    <span className="font-bold text-foreground">
-                      {item.name}/
-                    </span>
+                    <span className="font-bold text-foreground">{item.name}/</span>
                     <Badge variant="secondary" className="font-mono text-[10px]">
                       {item.count} items filtered
                     </Badge>
@@ -734,7 +707,9 @@ export function CodebaseDashboard({
             </div>
 
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1">
-              <span className="font-mono text-[11px] text-muted-foreground">Source Directories</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Source Directories
+              </span>
               <div className="font-mono text-xl font-bold text-foreground">
                 {result.structure.sourceDirectories.length}
               </div>
@@ -744,12 +719,15 @@ export function CodebaseDashboard({
             </div>
 
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1">
-              <span className="font-mono text-[11px] text-muted-foreground">Build & Deploy Files</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Build & Deploy Files
+              </span>
               <div className="font-mono text-xl font-bold text-foreground">
                 {result.structure.buildFiles.length + result.structure.deploymentFiles.length}
               </div>
               <p className="font-mono text-[10px] text-muted-foreground">
-                {result.structure.buildFiles.length} build • {result.structure.deploymentFiles.length} deploy
+                {result.structure.buildFiles.length} build •{" "}
+                {result.structure.deploymentFiles.length} deploy
               </p>
             </div>
 
@@ -798,7 +776,8 @@ export function CodebaseDashboard({
                   <Workflow className="size-4 text-purple-400" /> Build & CI/CD Pipelines
                 </h4>
                 <Badge variant="secondary" className="font-mono text-[10px]">
-                  {result.structure.buildFiles.length + result.structure.deploymentFiles.length} files
+                  {result.structure.buildFiles.length + result.structure.deploymentFiles.length}{" "}
+                  files
                 </Badge>
               </div>
               <div className="space-y-1.5">
@@ -852,7 +831,9 @@ export function CodebaseDashboard({
                   >
                     <div className="truncate">
                       <span className="font-bold text-foreground">{fn.name}()</span>
-                      <span className="text-muted-foreground text-[10px] ml-1.5">in {fn.file}:{fn.line}</span>
+                      <span className="text-muted-foreground text-[10px] ml-1.5">
+                        in {fn.file}:{fn.line}
+                      </span>
                     </div>
                     <span className="font-bold text-foreground">{fn.lines} lines</span>
                   </div>
@@ -866,7 +847,9 @@ export function CodebaseDashboard({
         <TabsContent value="dependencies" className="space-y-4 m-0">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1">
-              <span className="font-mono text-[11px] text-muted-foreground">Internal Relationships</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Internal Relationships
+              </span>
               <div className="font-mono text-xl font-bold text-foreground">
                 {result.moduleDependencies.totalInternalDependencies}
               </div>
@@ -876,7 +859,9 @@ export function CodebaseDashboard({
             </div>
 
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1">
-              <span className="font-mono text-[11px] text-muted-foreground">External Dependencies</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                External Dependencies
+              </span>
               <div className="font-mono text-xl font-bold text-purple-400">
                 {result.dependencies.length}
               </div>
@@ -886,7 +871,9 @@ export function CodebaseDashboard({
             </div>
 
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1">
-              <span className="font-mono text-[11px] text-muted-foreground">Circular Dependencies</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Circular Dependencies
+              </span>
               <div className="font-mono text-xl font-bold">
                 {result.moduleDependencies.circularDependencies.length === 0 ? (
                   <span className="text-emerald-400 flex items-center gap-1">
@@ -898,9 +885,7 @@ export function CodebaseDashboard({
                   </span>
                 )}
               </div>
-              <p className="font-mono text-[10px] text-muted-foreground">
-                Graph cycle analysis
-              </p>
+              <p className="font-mono text-[10px] text-muted-foreground">Graph cycle analysis</p>
             </div>
           </div>
 
@@ -958,9 +943,12 @@ export function CodebaseDashboard({
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="font-mono text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                  <AlertCircle className="size-4" /> Undeclared External Dependencies ({result.dependencyDetails.missingImports.length})
+                  <AlertCircle className="size-4" /> Undeclared External Dependencies (
+                  {result.dependencyDetails.missingImports.length})
                 </h4>
-                <span className="text-[10px] font-mono text-muted-foreground">Not found in manifest</span>
+                <span className="text-[10px] font-mono text-muted-foreground">
+                  Not found in manifest
+                </span>
               </div>
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 {result.dependencyDetails.missingImports.map((mi, idx) => (
@@ -1046,7 +1034,8 @@ export function CodebaseDashboard({
                 <Sparkles className="size-4 text-blue-400" /> Measurable Code Quality
               </h3>
               <p className="font-mono text-xs text-muted-foreground">
-                Flags high complexity, large files, oversized functions, excessive parameters, unused imports, and naming issues.
+                Flags high complexity, large files, oversized functions, excessive parameters,
+                unused imports, and naming issues.
               </p>
             </div>
             <Badge
@@ -1105,9 +1094,7 @@ export function CodebaseDashboard({
                     <h4 className="font-mono text-xs sm:text-sm font-bold text-foreground">
                       {q.title}
                     </h4>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      Line {q.line}
-                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">Line {q.line}</span>
                   </div>
 
                   <p className="text-xs text-muted-foreground">{q.description}</p>
@@ -1132,7 +1119,8 @@ export function CodebaseDashboard({
                 <Bug className="size-4 text-red-400" /> Potential Bugs Detected
               </h3>
               <p className="font-mono text-xs text-muted-foreground">
-                Distinguishes confirmed logic defects from potential bugs with explicit confidence indicators.
+                Distinguishes confirmed logic defects from potential bugs with explicit confidence
+                indicators.
               </p>
             </div>
             <Badge
@@ -1222,7 +1210,8 @@ export function CodebaseDashboard({
                 <ShieldAlert className="size-4 text-amber-400" /> Static Security Analysis
               </h3>
               <p className="font-mono text-xs text-muted-foreground">
-                Detects hardcoded credentials, unsafe eval/exec, SQL injection, and path traversal. Secrets are strictly masked with [REDACTED].
+                Detects hardcoded credentials, unsafe eval/exec, SQL injection, and path traversal.
+                Secrets are strictly masked with [REDACTED].
               </p>
             </div>
             <Badge
@@ -1262,18 +1251,17 @@ export function CodebaseDashboard({
                         {sec.title}
                       </h4>
                     </div>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      Line {sec.line}
-                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">Line {sec.line}</span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {sec.description}
-                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{sec.description}</p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 font-mono text-xs">
                     <span className="text-foreground">{sec.file}</span>
-                    <Badge variant="outline" className="border-border text-muted-foreground text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="border-border text-muted-foreground text-[10px]"
+                    >
                       Value: [REDACTED]
                     </Badge>
                   </div>
@@ -1291,7 +1279,8 @@ export function CodebaseDashboard({
                 <Zap className="size-4 text-yellow-400" /> Performance Opportunities
               </h3>
               <p className="font-mono text-xs text-muted-foreground">
-                Identifies nested loops, repeated computations, inefficient lookups, and O(n²) bottlenecks.
+                Identifies nested loops, repeated computations, inefficient lookups, and O(n²)
+                bottlenecks.
               </p>
             </div>
             <Badge
@@ -1402,9 +1391,7 @@ export function CodebaseDashboard({
           <div className="p-4 rounded-xl border border-border/80 bg-surface-2/40 space-y-2">
             <div className="flex items-center gap-2">
               <Info className="size-4 text-neon" />
-              <h4 className="font-mono text-xs font-bold text-foreground">
-                Code Coverage Status
-              </h4>
+              <h4 className="font-mono text-xs font-bold text-foreground">Code Coverage Status</h4>
             </div>
             <p className="font-mono text-xs text-muted-foreground">
               {result.testing.statusMessage}
@@ -1517,24 +1504,25 @@ export function CodebaseDashboard({
           </div>
 
           {/* Documentation Gaps */}
-          {result.documentation.documentationGaps && result.documentation.documentationGaps.length > 0 && (
-            <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
-              <h4 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <AlertCircle className="size-4 text-amber-400" /> Documentation Gaps Identified
-              </h4>
-              <div className="space-y-1.5">
-                {result.documentation.documentationGaps.map((gap, idx) => (
-                  <div
-                    key={idx}
-                    className="p-2 rounded bg-surface-2/40 border border-border/50 text-xs font-mono text-muted-foreground flex items-center gap-2"
-                  >
-                    <span className="text-amber-400">•</span>
-                    <span>{gap}</span>
-                  </div>
-                ))}
+          {result.documentation.documentationGaps &&
+            result.documentation.documentationGaps.length > 0 && (
+              <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
+                <h4 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <AlertCircle className="size-4 text-amber-400" /> Documentation Gaps Identified
+                </h4>
+                <div className="space-y-1.5">
+                  {result.documentation.documentationGaps.map((gap, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2 rounded bg-surface-2/40 border border-border/50 text-xs font-mono text-muted-foreground flex items-center gap-2"
+                    >
+                      <span className="text-amber-400">•</span>
+                      <span>{gap}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </TabsContent>
       </Tabs>
     </div>

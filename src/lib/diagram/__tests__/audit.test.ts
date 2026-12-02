@@ -19,7 +19,10 @@ describe("Post-Implementation Audit: All 54 Diagram Types", () => {
       const { rendered, report } = renderAndValidateWithAutoFix(doc, DEFAULT_PROFILES[0]);
       assert.equal(report.valid, true, `${typeId} failed validation`);
       assert.equal(report.warningCount, 0, `${typeId} had warnings`);
-      assert.ok(rendered.svg.includes('role="img"') && rendered.svg.includes("<title>"), `${typeId} missing a11y`);
+      assert.ok(
+        rendered.svg.includes('role="img"') && rendered.svg.includes("<title>"),
+        `${typeId} missing a11y`,
+      );
 
       const html = exportDiagram(doc, DEFAULT_PROFILES[0], "html");
       const svg = exportDiagram(doc, DEFAULT_PROFILES[0], "svg");
@@ -28,14 +31,19 @@ describe("Post-Implementation Audit: All 54 Diagram Types", () => {
       assert.ok(typeof html.content === "string" && html.content.includes("<!DOCTYPE html>"));
       assert.ok(typeof svg.content === "string" && svg.content.startsWith("<?xml"));
       assert.ok(typeof json.content === "string" && JSON.parse(json.content).type === typeId);
-      assert.ok(pdf.content instanceof Uint8Array && new TextDecoder().decode(pdf.content.slice(0, 8)) === "%PDF-1.4");
+      assert.ok(
+        pdf.content instanceof Uint8Array &&
+          new TextDecoder().decode(pdf.content.slice(0, 8)) === "%PDF-1.4",
+      );
     }
   });
 });
 
 describe("Post-Implementation Audit: User Workflows & Failure Scenarios", () => {
   it("Workflow 1-3: NL prompts, themes, and custom accent contrast preservation", () => {
-    const arch = generateDiagramLocally("Architecture of frontend, API gateway, Redis cache, Postgres");
+    const arch = generateDiagramLocally(
+      "Architecture of frontend, API gateway, Redis cache, Postgres",
+    );
     assert.equal(arch.type, "architecture");
 
     const flow = generateDiagramLocally("Flowchart of login validation, retry check, dashboard");
@@ -79,7 +87,12 @@ describe("Post-Implementation Audit: User Workflows & Failure Scenarios", () => 
     const reqs = [
       JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
       JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
-      JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "diagram_doctor", arguments: {} } }),
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "diagram_doctor", arguments: {} },
+      }),
     ].join("\n");
 
     const out = execFileSync(
@@ -87,7 +100,10 @@ describe("Post-Implementation Audit: User Workflows & Failure Scenarios", () => 
       ["--experimental-strip-types", "src/lib/diagram/mcp-server.ts"],
       { input: reqs, encoding: "utf8", cwd: process.cwd() },
     );
-    const lines = out.trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    const lines = out
+      .trim()
+      .split(/\r?\n/)
+      .map((l) => JSON.parse(l));
     assert.equal(lines.length, 3);
     assert.equal(lines[0].result.serverInfo.name, "pylens-diagram-mcp");
     assert.equal(lines[1].result.tools.length, 4);

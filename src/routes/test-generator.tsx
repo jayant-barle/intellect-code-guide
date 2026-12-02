@@ -146,20 +146,16 @@ function TestGeneratorPage() {
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to generate tests. Please check Python syntax.",
+        err instanceof Error
+          ? err.message
+          : "Failed to generate tests. Please check Python syntax.",
       );
     },
   });
 
   // 3. Run Pytests Mutation
   const runTestsMutation = useMutation({
-    mutationFn: async ({
-      pythonCode,
-      pytestCode,
-    }: {
-      pythonCode: string;
-      pytestCode: string;
-    }) => {
+    mutationFn: async ({ pythonCode, pytestCode }: { pythonCode: string; pytestCode: string }) => {
       return runTestsServerFn({
         data: {
           code: pythonCode,
@@ -179,9 +175,7 @@ function TestGeneratorPage() {
       }
     },
     onError: (err) => {
-      toast.error(
-        `Test execution error: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      toast.error(`Test execution error: ${err instanceof Error ? err.message : String(err)}`);
     },
   });
 
@@ -304,9 +298,7 @@ function TestGeneratorPage() {
 
   // Highlight line for syntax error
   const syntaxHighlightLine =
-    analysis && !analysis.valid && analysis.syntaxError
-      ? analysis.syntaxError.line
-      : null;
+    analysis && !analysis.valid && analysis.syntaxError ? analysis.syntaxError.line : null;
 
   return (
     <div className="min-h-[calc(100vh-3rem)] bg-background">
@@ -325,8 +317,8 @@ function TestGeneratorPage() {
               </span>
             </h1>
             <p className="mt-1.5 max-w-2xl text-xs text-muted-foreground leading-relaxed">
-              Submit Python code to automatically detect functions, generate edge cases and exception tests,
-              execute in an isolated sandbox, and receive automated bug fixes.
+              Submit Python code to automatically detect functions, generate edge cases and
+              exception tests, execute in an isolated sandbox, and receive automated bug fixes.
             </p>
           </div>
 
@@ -415,21 +407,22 @@ function TestGeneratorPage() {
 
               {/* Code Editor */}
               <div className="min-h-[380px] max-h-[540px] overflow-hidden">
-                <CodeEditor
-                  value={code}
-                  onChange={setCode}
-                  highlightLine={syntaxHighlightLine}
-                />
+                <CodeEditor value={code} onChange={setCode} highlightLine={syntaxHighlightLine} />
               </div>
 
               {/* Editor Bottom Bar with Generate Button */}
               <div className="flex items-center justify-between border-t border-border bg-surface-2/40 p-3">
                 <span className="text-[11px] text-muted-foreground font-mono">
-                  Press <kbd className="rounded border bg-surface px-1 text-[10px]">Ctrl+Enter</kbd> to generate
+                  Press <kbd className="rounded border bg-surface px-1 text-[10px]">Ctrl+Enter</kbd>{" "}
+                  to generate
                 </span>
                 <Button
                   onClick={handleGenerate}
-                  disabled={generateMutation.isPending || !code.trim() || (analysis !== null && !analysis.valid)}
+                  disabled={
+                    generateMutation.isPending ||
+                    !code.trim() ||
+                    (analysis !== null && !analysis.valid)
+                  }
                   className="gap-2 font-mono text-xs bg-neon text-background hover:bg-neon/90 font-semibold shadow-md shadow-neon/20 px-4"
                 >
                   {generateMutation.isPending ? (
@@ -448,10 +441,7 @@ function TestGeneratorPage() {
             </div>
 
             {/* AST Code Analysis Summary Card */}
-            <TestAnalysisSummary
-              analysis={analysis}
-              isAnalyzing={analyzeMutation.isPending}
-            />
+            <TestAnalysisSummary analysis={analysis} isAnalyzing={analyzeMutation.isPending} />
           </div>
 
           {/* Right Column: Generated Tests & Runner (7 cols) */}
@@ -469,8 +459,10 @@ function TestGeneratorPage() {
                         Generated Test Suite ({generatedTests.summary.totalTests} tests)
                       </div>
                       <div className="font-mono text-[10px] text-muted-foreground">
-                        {generatedTests.summary.normalCount} normal • {generatedTests.summary.edgeCount} edge •{" "}
-                        {generatedTests.summary.boundaryCount} boundary • {generatedTests.summary.exceptionCount} exception
+                        {generatedTests.summary.normalCount} normal •{" "}
+                        {generatedTests.summary.edgeCount} edge •{" "}
+                        {generatedTests.summary.boundaryCount} boundary •{" "}
+                        {generatedTests.summary.exceptionCount} exception
                       </div>
                     </div>
                   </div>
@@ -488,8 +480,7 @@ function TestGeneratorPage() {
                       </>
                     ) : (
                       <>
-                        <Play className="size-3.5 fill-current" />
-                        ▶ Run Tests
+                        <Play className="size-3.5 fill-current" />▶ Run Tests
                       </>
                     )}
                   </Button>
@@ -556,7 +547,10 @@ function TestGeneratorPage() {
                   </div>
 
                   {/* 1. Test Cases View */}
-                  <TabsContent value="cases" className="p-4 space-y-3.5 m-0 focus-visible:outline-none">
+                  <TabsContent
+                    value="cases"
+                    className="p-4 space-y-3.5 m-0 focus-visible:outline-none"
+                  >
                     {/* Category Filter Pills */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-slim">
                       <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider mr-1">
@@ -635,8 +629,8 @@ function TestGeneratorPage() {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Paste your Python functions or classes on the left, then click{" "}
                     <strong className="text-foreground">Generate Unit Tests</strong>. PyLens will
-                    analyze the code AST, synthesize normal and edge cases, display expected outputs,
-                    and run tests in a secure sandbox.
+                    analyze the code AST, synthesize normal and edge cases, display expected
+                    outputs, and run tests in a secure sandbox.
                   </p>
                 </div>
                 <Button

@@ -3,6 +3,7 @@
 ## 1. Host Application Integration
 
 PyLens is a **TanStack Start** full-stack TypeScript application:
+
 - **Frontend:** React 19, Tailwind CSS v4, Radix UI / shadcn/ui, TanStack Router (`src/routes/`), TanStack Query.
 - **Server:** TanStack Start `createServerFn` (`src/lib/*.functions.ts` → `src/lib/*.server.ts`), Nitro server build. The active Python analysis pipeline runs from `src/routes/index.tsx` → `analyzeCode` (`src/lib/analyze.functions.ts`) → `generateAnalysis` (`src/lib/analyze-run.server.ts` + `src/lib/local-analyzer.server.ts`) → `ApiResultView.tsx` + `MermaidChart.tsx` (legacy `analysis.functions.ts`, `analysis.server.ts`, `AnalysisResultView.tsx`, and `TabMockContent.tsx` removed).
 - **AI Provider:** `src/lib/ai-gateway.server.ts` (`@ai-sdk/openai-compatible` + `ai` SDK) with local deterministic fallback.

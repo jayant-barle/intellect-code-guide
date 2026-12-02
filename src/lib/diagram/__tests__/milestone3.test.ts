@@ -42,17 +42,31 @@ describe("Milestone 3: Geometry, Accessibility & Safety Validator", () => {
           id: "e1",
           from: "a",
           to: "b",
-          points: [{ x: 100, y: 100 }, { x: 250, y: 200 }], // diagonal
+          points: [
+            { x: 100, y: 100 },
+            { x: 250, y: 200 },
+          ], // diagonal
           pathD: "M 100 100 L 250 200",
           role: "default",
           style: "solid",
-          labelMask: { id: "m1", text: "Calls", x: 210, y: 110, width: 50, height: 14, edgeId: "e1" },
+          labelMask: {
+            id: "m1",
+            text: "Calls",
+            x: 210,
+            y: 110,
+            width: 50,
+            height: 14,
+            edgeId: "e1",
+          },
         },
         {
           id: "e2",
           from: "c",
           to: "d",
-          points: [{ x: 102, y: 102 }, { x: 102, y: 220 }], // crowded near (100,100)
+          points: [
+            { x: 102, y: 102 },
+            { x: 102, y: 220 },
+          ], // crowded near (100,100)
           pathD: "M 102 102 L 102 220",
           role: "default",
           style: "solid",
@@ -61,7 +75,10 @@ describe("Milestone 3: Geometry, Accessibility & Safety Validator", () => {
           id: "e3",
           from: "e",
           to: "f",
-          points: [{ x: 50, y: 150 }, { x: 200, y: 150 }], // intersects e2
+          points: [
+            { x: 50, y: 150 },
+            { x: 200, y: 150 },
+          ], // intersects e2
           pathD: "M 50 150 L 200 150",
           role: "default",
           style: "solid",

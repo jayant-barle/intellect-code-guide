@@ -6,6 +6,12 @@
 npm test
 ```
 
+## Verification Summary (v1.0.6 Complete ESLint Cleanup)
+
+- `npm run lint`: **0 errors, 9 pre-existing warnings** (6 `react-refresh/only-export-components` in shadcn/ui primitives and 3 `react-hooks/exhaustive-deps` in `optimizer.tsx` / `test-generator.tsx`).
+- Fixed 68 non-Prettier errors (`prefer-const`, `@typescript-eslint/no-explicit-any` in `analyzer.tsx`, and `no-useless-escape` across `importers.ts`, `codebase-analyzer.server.ts`, `test-generator.server.ts`) and 698 Prettier formatting differences.
+- `npm test`: **40/40 tests passing**; `npx tsc --noEmit`: **0 errors**; `npm run build`: **Succeeded**.
+
 ## Verification Summary (v1.0.5 ESLint / Prettier CRLF Fix)
 
 - Added `"endOfLine": "auto"` to `.prettierrc` to resolve Windows `core.autocrlf = true` CRLF conflicts without reformatting unrelated source files or disabling `prettier/prettier`.
@@ -36,59 +42,59 @@ npm test
 
 All 54 registered diagram types were tested via `audit.test.ts` for deterministic SVG/HTML rendering, layout bounds, zero validation errors, zero validation warnings (`100/100`), accessibility metadata (`<title>`, `<desc>`, `role="img"`, `aria-label`), and export compatibility (`HTML`, `SVG`, `JSON`, `PDF`).
 
-| # | Type ID | Layout Family | Validation Score | Exports (HTML/SVG/JSON/PDF) |
-|---|---|---|---|---|
-| 1 | `architecture` | `topology` | 100/100 | Pass |
-| 2 | `architecture-delta` | `delta` | 100/100 | Pass |
-| 3 | `it-state` | `topology` | 100/100 | Pass |
-| 4 | `flowchart` | `flowchart` | 100/100 | Pass |
-| 5 | `sequence` | `sequence` | 100/100 | Pass |
-| 6 | `state` | `state-machine` | 100/100 | Pass |
-| 7 | `er` | `entity-schema` | 100/100 | Pass |
-| 8 | `steps` | `steps-process` | 100/100 | Pass |
-| 9 | `timeline` | `timeline-gantt` | 100/100 | Pass |
-| 10 | `git-graph` | `timeline-gantt` | 100/100 | Pass |
-| 11 | `swimlane` | `swimlane-blueprint` | 100/100 | Pass |
-| 12 | `quadrant` | `cartesian-chart` | 100/100 | Pass |
-| 13 | `radar` | `radial-chart` | 100/100 | Pass |
-| 14 | `polar` | `radial-chart` | 100/100 | Pass |
-| 15 | `loop` | `radial-chart` | 100/100 | Pass |
-| 16 | `nested` | `hierarchy-tree` | 100/100 | Pass |
-| 17 | `tree` | `hierarchy-tree` | 100/100 | Pass |
-| 18 | `org-chart` | `hierarchy-tree` | 100/100 | Pass |
-| 19 | `layers` | `layers-medallion` | 100/100 | Pass |
-| 20 | `exploded` | `axonometric` | 100/100 | Pass |
-| 21 | `axonometric-plan` | `axonometric` | 100/100 | Pass |
-| 22 | `venn` | `venn-pyramid` | 100/100 | Pass |
-| 23 | `pyramid` | `venn-pyramid` | 100/100 | Pass |
-| 24 | `bar` | `cartesian-chart` | 100/100 | Pass |
-| 25 | `waterfall` | `cartesian-chart` | 100/100 | Pass |
-| 26 | `treemap` | `matrix-grid` | 100/100 | Pass |
-| 27 | `heatmap` | `matrix-grid` | 100/100 | Pass |
-| 28 | `line` | `cartesian-chart` | 100/100 | Pass |
-| 29 | `gantt` | `timeline-gantt` | 100/100 | Pass |
-| 30 | `scatter` | `cartesian-chart` | 100/100 | Pass |
-| 31 | `high-level` | `topology` | 100/100 | Pass |
-| 32 | `process` | `steps-process` | 100/100 | Pass |
-| 33 | `medallion` | `layers-medallion` | 100/100 | Pass |
-| 34 | `data-flow` | `topology` | 100/100 | Pass |
-| 35 | `dp-integration` | `topology` | 100/100 | Pass |
-| 36 | `dp-security-matrix` | `matrix-grid` | 100/100 | Pass |
-| 37 | `sankey` | `sankey-flow` | 100/100 | Pass |
-| 38 | `fishbone` | `hierarchy-tree` | 100/100 | Pass |
-| 39 | `wardley` | `cartesian-chart` | 100/100 | Pass |
-| 40 | `kanban` | `board-map` | 100/100 | Pass |
-| 41 | `journey` | `swimlane-blueprint` | 100/100 | Pass |
-| 42 | `service-blueprint` | `swimlane-blueprint` | 100/100 | Pass |
-| 43 | `deployment` | `topology` | 100/100 | Pass |
-| 44 | `dependency` | `topology` | 100/100 | Pass |
-| 45 | `uml-class` | `entity-schema` | 100/100 | Pass |
-| 46 | `story-map` | `board-map` | 100/100 | Pass |
-| 47 | `db-schema` | `entity-schema` | 100/100 | Pass |
-| 48 | `sbgn` | `topology` | 100/100 | Pass |
-| 49 | `requirement-traceability` | `layers-medallion` | 100/100 | Pass |
-| 50 | `event-modeling` | `swimlane-blueprint` | 100/100 | Pass |
-| 51 | `unit-grid` | `matrix-grid` | 100/100 | Pass |
-| 52 | `schedule-network` | `flowchart` | 100/100 | Pass |
-| 53 | `packet-structure` | `packet-bitfield` | 100/100 | Pass |
-| 54 | `procedure-chart` | `swimlane-blueprint` | 100/100 | Pass |
+| #   | Type ID                    | Layout Family        | Validation Score | Exports (HTML/SVG/JSON/PDF) |
+| --- | -------------------------- | -------------------- | ---------------- | --------------------------- |
+| 1   | `architecture`             | `topology`           | 100/100          | Pass                        |
+| 2   | `architecture-delta`       | `delta`              | 100/100          | Pass                        |
+| 3   | `it-state`                 | `topology`           | 100/100          | Pass                        |
+| 4   | `flowchart`                | `flowchart`          | 100/100          | Pass                        |
+| 5   | `sequence`                 | `sequence`           | 100/100          | Pass                        |
+| 6   | `state`                    | `state-machine`      | 100/100          | Pass                        |
+| 7   | `er`                       | `entity-schema`      | 100/100          | Pass                        |
+| 8   | `steps`                    | `steps-process`      | 100/100          | Pass                        |
+| 9   | `timeline`                 | `timeline-gantt`     | 100/100          | Pass                        |
+| 10  | `git-graph`                | `timeline-gantt`     | 100/100          | Pass                        |
+| 11  | `swimlane`                 | `swimlane-blueprint` | 100/100          | Pass                        |
+| 12  | `quadrant`                 | `cartesian-chart`    | 100/100          | Pass                        |
+| 13  | `radar`                    | `radial-chart`       | 100/100          | Pass                        |
+| 14  | `polar`                    | `radial-chart`       | 100/100          | Pass                        |
+| 15  | `loop`                     | `radial-chart`       | 100/100          | Pass                        |
+| 16  | `nested`                   | `hierarchy-tree`     | 100/100          | Pass                        |
+| 17  | `tree`                     | `hierarchy-tree`     | 100/100          | Pass                        |
+| 18  | `org-chart`                | `hierarchy-tree`     | 100/100          | Pass                        |
+| 19  | `layers`                   | `layers-medallion`   | 100/100          | Pass                        |
+| 20  | `exploded`                 | `axonometric`        | 100/100          | Pass                        |
+| 21  | `axonometric-plan`         | `axonometric`        | 100/100          | Pass                        |
+| 22  | `venn`                     | `venn-pyramid`       | 100/100          | Pass                        |
+| 23  | `pyramid`                  | `venn-pyramid`       | 100/100          | Pass                        |
+| 24  | `bar`                      | `cartesian-chart`    | 100/100          | Pass                        |
+| 25  | `waterfall`                | `cartesian-chart`    | 100/100          | Pass                        |
+| 26  | `treemap`                  | `matrix-grid`        | 100/100          | Pass                        |
+| 27  | `heatmap`                  | `matrix-grid`        | 100/100          | Pass                        |
+| 28  | `line`                     | `cartesian-chart`    | 100/100          | Pass                        |
+| 29  | `gantt`                    | `timeline-gantt`     | 100/100          | Pass                        |
+| 30  | `scatter`                  | `cartesian-chart`    | 100/100          | Pass                        |
+| 31  | `high-level`               | `topology`           | 100/100          | Pass                        |
+| 32  | `process`                  | `steps-process`      | 100/100          | Pass                        |
+| 33  | `medallion`                | `layers-medallion`   | 100/100          | Pass                        |
+| 34  | `data-flow`                | `topology`           | 100/100          | Pass                        |
+| 35  | `dp-integration`           | `topology`           | 100/100          | Pass                        |
+| 36  | `dp-security-matrix`       | `matrix-grid`        | 100/100          | Pass                        |
+| 37  | `sankey`                   | `sankey-flow`        | 100/100          | Pass                        |
+| 38  | `fishbone`                 | `hierarchy-tree`     | 100/100          | Pass                        |
+| 39  | `wardley`                  | `cartesian-chart`    | 100/100          | Pass                        |
+| 40  | `kanban`                   | `board-map`          | 100/100          | Pass                        |
+| 41  | `journey`                  | `swimlane-blueprint` | 100/100          | Pass                        |
+| 42  | `service-blueprint`        | `swimlane-blueprint` | 100/100          | Pass                        |
+| 43  | `deployment`               | `topology`           | 100/100          | Pass                        |
+| 44  | `dependency`               | `topology`           | 100/100          | Pass                        |
+| 45  | `uml-class`                | `entity-schema`      | 100/100          | Pass                        |
+| 46  | `story-map`                | `board-map`          | 100/100          | Pass                        |
+| 47  | `db-schema`                | `entity-schema`      | 100/100          | Pass                        |
+| 48  | `sbgn`                     | `topology`           | 100/100          | Pass                        |
+| 49  | `requirement-traceability` | `layers-medallion`   | 100/100          | Pass                        |
+| 50  | `event-modeling`           | `swimlane-blueprint` | 100/100          | Pass                        |
+| 51  | `unit-grid`                | `matrix-grid`        | 100/100          | Pass                        |
+| 52  | `schedule-network`         | `flowchart`          | 100/100          | Pass                        |
+| 53  | `packet-structure`         | `packet-bitfield`    | 100/100          | Pass                        |
+| 54  | `procedure-chart`          | `swimlane-blueprint` | 100/100          | Pass                        |

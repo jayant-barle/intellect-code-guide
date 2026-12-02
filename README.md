@@ -25,6 +25,7 @@ npm run dev
 ```
 
 ### Optional Environment Variables
+
 - `LOVABLE_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`: Enables AI Gateway model generation (`google/gemini-3.6-flash`). Without a key, PyLens automatically uses its deterministic local analysis and diagram engines.
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`: Enables Supabase analysis caching.
 

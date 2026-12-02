@@ -1,4 +1,9 @@
-import { diagramCheckTool, diagramDoctorTool, diagramExportTool, diagramRenderTool } from "../src/lib/diagram/tools.ts";
+import {
+  diagramCheckTool,
+  diagramDoctorTool,
+  diagramExportTool,
+  diagramRenderTool,
+} from "../src/lib/diagram/tools.ts";
 import type { ExportFormat } from "../src/lib/diagram/exporter.ts";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -14,9 +19,13 @@ try {
   } else if (cmd === "render" && args[0] && args[1]) {
     console.log(JSON.stringify(diagramRenderTool(root, args[0], args[1]), null, 2));
   } else if (cmd === "export" && args[0] && args[1] && args[2]) {
-    console.log(JSON.stringify(diagramExportTool(root, args[0], args[1], args[2] as ExportFormat), null, 2));
+    console.log(
+      JSON.stringify(diagramExportTool(root, args[0], args[1], args[2] as ExportFormat), null, 2),
+    );
   } else {
-    console.error("Usage: diagram-cli.ts <doctor|check <file>|render <in> <out>|export <in> <out> <fmt>>");
+    console.error(
+      "Usage: diagram-cli.ts <doctor|check <file>|render <in> <out>|export <in> <out> <fmt>>",
+    );
     process.exit(1);
   }
 } catch (err) {

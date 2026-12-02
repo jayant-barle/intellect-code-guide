@@ -1,6 +1,16 @@
-import { buildAnimationControlsHtml, buildAnimationScript, buildAnimationStyles } from "./animation.ts";
+import {
+  buildAnimationControlsHtml,
+  buildAnimationScript,
+  buildAnimationStyles,
+} from "./animation.ts";
 import { computeDiagramLayout } from "./layouts.ts";
-import { escapeXml, renderDefs, renderEdgeSvg, renderNodeSvg, renderZoneSvg } from "./primitives.ts";
+import {
+  escapeXml,
+  renderDefs,
+  renderEdgeSvg,
+  renderNodeSvg,
+  renderZoneSvg,
+} from "./primitives.ts";
 import { DEFAULT_PROFILES, DEFAULT_TYPOGRAPHY, DETAIL_BUDGETS, resolveTokens } from "./tokens.ts";
 import type {
   BlockRegistry,
@@ -36,11 +46,15 @@ export function renderDiagram(
 
   const defs = renderDefs(tokens, profile.dottedPaper);
   const bg = `<rect width="100%" height="100%" fill="${tokens.paper}"/>${
-    profile.dottedPaper ? `\n<rect width="100%" height="100%" fill="url(#dd-dots)" opacity="0.65"/>` : ""
+    profile.dottedPaper
+      ? `\n<rect width="100%" height="100%" fill="url(#dd-dots)" opacity="0.65"/>`
+      : ""
   }`;
 
   const zonesMarkup = layout.zones.map((z) => renderZoneSvg(z, tokens, typography)).join("\n");
-  const edgesMarkup = layout.edges.map((e) => renderEdgeSvg(e, tokens, typography, animated)).join("\n");
+  const edgesMarkup = layout.edges
+    .map((e) => renderEdgeSvg(e, tokens, typography, animated))
+    .join("\n");
   const nodesMarkup = layout.nodes
     .map((n) =>
       renderNodeSvg(n, tokens, typography, {

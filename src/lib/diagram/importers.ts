@@ -22,7 +22,8 @@ export interface ImportResult {
 
 function inferKindFromLabel(label: string): NodeKind {
   const l = label.toLowerCase();
-  if (l.includes("db") || l.includes("postgres") || l.includes("sql") || l.includes("mongo")) return "database";
+  if (l.includes("db") || l.includes("postgres") || l.includes("sql") || l.includes("mongo"))
+    return "database";
   if (l.includes("redis") || l.includes("cache")) return "cache";
   if (l.includes("queue") || l.includes("kafka") || l.includes("sqs")) return "queue";
   if (l.includes("user") || l.includes("client") || l.includes("browser")) return "user";
@@ -33,7 +34,7 @@ function inferKindFromLabel(label: string): NodeKind {
 
 function cleanNodeLabel(raw: string): { label: string; kind?: NodeKind } {
   const trimmed = raw.trim().replace(/^["'`]|["'`]$/g, "");
-  const bracket = trimmed.match(/^([A-Za-z0-9_-]+)\s*[\[\(\{<]+([^\]\)\}>]+)[\]\)\}>]+$/);
+  const bracket = trimmed.match(/^([A-Za-z0-9_-]+)\s*[[({<]+([^\])}>]+)[)\]}>]+$/);
   if (bracket) {
     const isDecision = trimmed.includes("{") && trimmed.includes("}");
     return { label: bracket[2].trim(), kind: isDecision ? "decision" : undefined };
@@ -46,10 +47,19 @@ function importMermaid(source: string, title?: string): ImportResult {
   const errors: string[] = [];
   const trimmed = source.replace(/```(?:mermaid)?/gi, "").trim();
   if (!trimmed) {
-    return { ok: false, sourceFormat: "mermaid", preservedSource: source, warnings, errors: ["Mermaid input is empty."] };
+    return {
+      ok: false,
+      sourceFormat: "mermaid",
+      preservedSource: source,
+      warnings,
+      errors: ["Mermaid input is empty."],
+    };
   }
 
-  const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("%%"));
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("%%"));
   const header = lines[0]?.toLowerCase() ?? "";
   let type: DiagramTypeId = "flowchart";
   if (header.startsWith("sequencediagram")) type = "sequence";
@@ -100,13 +110,18 @@ function importMermaid(source: string, title?: string): ImportResult {
       continue;
     }
     if (/^participant\s+/i.test(line) || /^actor\s+/i.test(line)) {
-      const name = line.replace(/^(?:participant|actor)\s+/i, "").split(/\s+as\s+/i)[0].trim();
+      const name = line
+        .replace(/^(?:participant|actor)\s+/i, "")
+        .split(/\s+as\s+/i)[0]
+        .trim();
       ensureNode(name);
       continue;
     }
 
     // Sequence arrow: A ->> B : msg or A --> B : msg
-    const seqMatch = line.match(/^([A-Za-z0-9_-]+)\s*(-->>|->>|-->|->)\s*([A-Za-z0-9_-]+)\s*:\s*(.+)$/);
+    const seqMatch = line.match(
+      /^([A-Za-z0-9_-]+)\s*(-->>|->>|-->|->)\s*([A-Za-z0-9_-]+)\s*:\s*(.+)$/,
+    );
     if (seqMatch) {
       const from = ensureNode(seqMatch[1]);
       const to = ensureNode(seqMatch[3]);
@@ -149,7 +164,7 @@ function importMermaid(source: string, title?: string): ImportResult {
     }
 
     // Standalone node declaration
-    if (/^[A-Za-z0-9_-]+\s*[\[\(\{]/.test(line)) {
+    if (/^[A-Za-z0-9_-]+\s*[[({]/.test(line)) {
       ensureNode(line);
     }
   }
@@ -173,7 +188,14 @@ function importMermaid(source: string, title?: string): ImportResult {
     edges,
   });
 
-  return { ok: true, sourceFormat: "mermaid", preservedSource: source, document: doc, warnings, errors };
+  return {
+    ok: true,
+    sourceFormat: "mermaid",
+    preservedSource: source,
+    document: doc,
+    warnings,
+    errors,
+  };
 }
 
 function sanitizeDrawioLabel(str: string): string {
@@ -223,7 +245,9 @@ function collectMxCells(node: unknown, out: RawMxCell[]): void {
   if (!node || typeof node !== "object") return;
   const obj = node as Record<string, unknown>;
 
-  for (const cell of asArray(obj["mxCell"] as Record<string, unknown> | Record<string, unknown>[])) {
+  for (const cell of asArray(
+    obj["mxCell"] as Record<string, unknown> | Record<string, unknown>[],
+  )) {
     if (!cell || typeof cell !== "object") continue;
     const geom = cell["mxGeometry"] as Record<string, unknown> | undefined;
     out.push({
@@ -241,7 +265,9 @@ function collectMxCells(node: unknown, out: RawMxCell[]): void {
   }
 
   for (const wrapperKey of ["object", "UserObject"] as const) {
-    for (const wrapped of asArray(obj[wrapperKey] as Record<string, unknown> | Record<string, unknown>[])) {
+    for (const wrapped of asArray(
+      obj[wrapperKey] as Record<string, unknown> | Record<string, unknown>[],
+    )) {
       if (!wrapped || typeof wrapped !== "object") continue;
       const innerCells: RawMxCell[] = [];
       collectMxCells(wrapped, innerCells);
@@ -266,7 +292,13 @@ function importDrawio(source: string, title?: string): ImportResult {
   const trimmed = source.trim();
 
   if (!trimmed) {
-    return { ok: false, sourceFormat: "drawio", preservedSource: source, warnings, errors: ["Draw.io XML input is empty."] };
+    return {
+      ok: false,
+      sourceFormat: "drawio",
+      preservedSource: source,
+      warnings,
+      errors: ["Draw.io XML input is empty."],
+    };
   }
 
   if (/<!DOCTYPE\b|<!ENTITY\b/i.test(trimmed)) {
@@ -286,7 +318,9 @@ function importDrawio(source: string, title?: string): ImportResult {
       sourceFormat: "drawio",
       preservedSource: source,
       warnings,
-      errors: [`Malformed Draw.io XML (line ${validation.err.line}, col ${validation.err.col}): ${validation.err.msg}`],
+      errors: [
+        `Malformed Draw.io XML (line ${validation.err.line}, col ${validation.err.col}): ${validation.err.msg}`,
+      ],
     };
   }
 
@@ -312,7 +346,9 @@ function importDrawio(source: string, title?: string): ImportResult {
   }
 
   const mxfile = parsed["mxfile"] as Record<string, unknown> | undefined;
-  const firstDiagram = mxfile ? (asArray(mxfile["diagram"])[0] as Record<string, unknown> | string | undefined) : undefined;
+  const firstDiagram = mxfile
+    ? (asArray(mxfile["diagram"])[0] as Record<string, unknown> | string | undefined)
+    : undefined;
   const isCompressed =
     (typeof firstDiagram === "string" && firstDiagram.trim().length > 0) ||
     (firstDiagram &&
@@ -377,7 +413,8 @@ function importDrawio(source: string, title?: string): ImportResult {
         id,
         label: label || id,
         eyebrow: label || id,
-        parentId: cell.parent && cell.parent !== "0" && cell.parent !== "1" ? cell.parent : undefined,
+        parentId:
+          cell.parent && cell.parent !== "0" && cell.parent !== "1" ? cell.parent : undefined,
       });
       zoneIds.add(id);
       continue;
@@ -414,7 +451,9 @@ function importDrawio(source: string, title?: string): ImportResult {
       continue;
     }
     if (!nodeIds.has(from) || !nodeIds.has(to)) {
-      warnings.push(`Edge "${id || `${from}->${to}`}" references missing node(s): ${from} -> ${to}.`);
+      warnings.push(
+        `Edge "${id || `${from}->${to}`}" references missing node(s): ${from} -> ${to}.`,
+      );
       continue;
     }
 
@@ -453,7 +492,14 @@ function importDrawio(source: string, title?: string): ImportResult {
     edges,
   });
 
-  return { ok: true, sourceFormat: "drawio", preservedSource: source, document: doc, warnings, errors };
+  return {
+    ok: true,
+    sourceFormat: "drawio",
+    preservedSource: source,
+    document: doc,
+    warnings,
+    errors,
+  };
 }
 
 function importExcalidraw(source: string, title?: string): ImportResult {
@@ -537,14 +583,27 @@ function importExcalidraw(source: string, title?: string): ImportResult {
     edges,
   });
 
-  return { ok: true, sourceFormat: "excalidraw", preservedSource: source, document: doc, warnings, errors };
+  return {
+    ok: true,
+    sourceFormat: "excalidraw",
+    preservedSource: source,
+    document: doc,
+    warnings,
+    errors,
+  };
 }
 
 function importPlantUml(source: string, title?: string): ImportResult {
   const warnings: string[] = [];
   const errors: string[] = [];
   if (!source.trim()) {
-    return { ok: false, sourceFormat: "plantuml", preservedSource: source, warnings, errors: ["PlantUML input is empty."] };
+    return {
+      ok: false,
+      sourceFormat: "plantuml",
+      preservedSource: source,
+      warnings,
+      errors: ["PlantUML input is empty."],
+    };
   }
 
   const lines = source
@@ -557,8 +616,11 @@ function importPlantUml(source: string, title?: string): ImportResult {
   let isSequence = false;
 
   const ensureNode = (raw: string, explicitKind?: NodeKind) => {
-    const id = raw.replace(/[\[\]"]/g, "").trim().replace(/\s+/g, "_");
-    const label = raw.replace(/[\[\]"]/g, "").trim();
+    const id = raw
+      .replace(/[[\]"]/g, "")
+      .trim()
+      .replace(/\s+/g, "_");
+    const label = raw.replace(/[[\]"]/g, "").trim();
     if (!nodeMap.has(id)) {
       nodeMap.set(id, { id, label, kind: explicitKind ?? inferKindFromLabel(label) });
     }
@@ -566,22 +628,30 @@ function importPlantUml(source: string, title?: string): ImportResult {
   };
 
   for (const line of lines) {
-    const decl = line.match(/^(actor|database|participant|component|queue|cloud|node)\s+"?([^"]+)"?(?:\s+as\s+([A-Za-z0-9_-]+))?/i);
+    const decl = line.match(
+      /^(actor|database|participant|component|queue|cloud|node)\s+"?([^"]+)"?(?:\s+as\s+([A-Za-z0-9_-]+))?/i,
+    );
     if (decl) {
       const rawKind = decl[1].toLowerCase();
       if (rawKind === "participant" || rawKind === "actor") isSequence = true;
       const kind: NodeKind =
-        rawKind === "database" ? "database"
-        : rawKind === "actor" ? "user"
-        : rawKind === "queue" ? "queue"
-        : rawKind === "cloud" ? "external"
-        : "service";
+        rawKind === "database"
+          ? "database"
+          : rawKind === "actor"
+            ? "user"
+            : rawKind === "queue"
+              ? "queue"
+              : rawKind === "cloud"
+                ? "external"
+                : "service";
       const id = decl[3] || decl[2].replace(/\s+/g, "_");
       nodeMap.set(id, { id, label: decl[2].trim(), kind });
       continue;
     }
 
-    const rel = line.match(/^(\[?[^\]\-\.<>]+\]?)\s*(-->|->|\.\.>|\.\.\->|<--)\s*(\[?[^\]\-\.<>:]+\]?)(?:\s*:\s*(.+))?$/);
+    const rel = line.match(
+      /^(\[?[^\].<>-]+\]?)\s*(-->|->|\.\.>|\.\.->|<--)\s*(\[?[^\].<>:-]+\]?)(?:\s*:\s*(.+))?$/,
+    );
     if (rel) {
       const from = ensureNode(rel[1]);
       const to = ensureNode(rel[3]);
@@ -614,7 +684,14 @@ function importPlantUml(source: string, title?: string): ImportResult {
     edges,
   });
 
-  return { ok: true, sourceFormat: "plantuml", preservedSource: source, document: doc, warnings, errors };
+  return {
+    ok: true,
+    sourceFormat: "plantuml",
+    preservedSource: source,
+    document: doc,
+    warnings,
+    errors,
+  };
 }
 
 export function importDiagram(format: ImportFormat, source: string, title?: string): ImportResult {

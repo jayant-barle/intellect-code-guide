@@ -16,8 +16,14 @@ import { DEFAULT_PROFILES } from "../tokens.ts";
 
 describe("Milestone 7: CLI/MCP Tools, Path Safety & Edge Cases", () => {
   it("rejects path traversal outside workspace root", () => {
-    assert.throws(() => resolveSafeWorkspacePath("/tmp/workspace", "../etc/passwd"), /Path traversal rejected/);
-    assert.throws(() => resolveSafeWorkspacePath("/tmp/workspace", "foo\0bar"), /Invalid file path/);
+    assert.throws(
+      () => resolveSafeWorkspacePath("/tmp/workspace", "../etc/passwd"),
+      /Path traversal rejected/,
+    );
+    assert.throws(
+      () => resolveSafeWorkspacePath("/tmp/workspace", "foo\0bar"),
+      /Invalid file path/,
+    );
   });
 
   it("runs diagramDoctorTool, diagramRenderTool, diagramCheckTool, and diagramExportTool", () => {

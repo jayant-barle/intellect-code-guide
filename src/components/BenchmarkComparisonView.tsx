@@ -61,8 +61,7 @@ export function BenchmarkComparisonView({
             </>
           ) : (
             <>
-              <Play className="size-3.5 fill-current" />
-              ▶ Benchmark Code
+              <Play className="size-3.5 fill-current" />▶ Benchmark Code
             </>
           )}
         </Button>

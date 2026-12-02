@@ -26,7 +26,11 @@ function slugify(title: string): string {
  * Builds a minimal, standards-compliant PDF 1.4 document with diagram metadata,
  * title, and block/connection summary so PDF exports work cleanly in Node/CLI & browser.
  */
-export function buildVectorPdfBytes(doc: DiagramDocument, width: number, height: number): Uint8Array {
+export function buildVectorPdfBytes(
+  doc: DiagramDocument,
+  width: number,
+  height: number,
+): Uint8Array {
   const safeText = (s: string) => s.replace(/[^\x20-\x7E]/g, " ").replace(/[()\\]/g, "\\$&");
   const lines: string[] = [
     `BT /F1 16 Tf 48 ${Math.max(200, 740)} Td (${safeText(doc.title)}) Tj ET`,
@@ -35,24 +39,34 @@ export function buildVectorPdfBytes(doc: DiagramDocument, width: number, height:
 
   let y = 690;
   for (const n of doc.nodes.slice(0, 18)) {
-    lines.push(`BT /F1 10 Tf 48 ${y} Td (${safeText(`[${n.kind}] ${n.label}${n.sublabel ? ` - ${n.sublabel}` : ""}`)}) Tj ET`);
+    lines.push(
+      `BT /F1 10 Tf 48 ${y} Td (${safeText(`[${n.kind}] ${n.label}${n.sublabel ? ` - ${n.sublabel}` : ""}`)}) Tj ET`,
+    );
     y -= 16;
   }
   if (doc.series.length > 0) {
     for (const s of doc.series.slice(0, 4)) {
-      const summary = s.values.slice(0, 6).map((v) => `${v.label}:${v.value}`).join(", ");
+      const summary = s.values
+        .slice(0, 6)
+        .map((v) => `${v.label}:${v.value}`)
+        .join(", ");
       lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`Series ${s.name}: ${summary}`)}) Tj ET`);
       y -= 14;
     }
   }
   if (doc.packetFields.length > 0) {
-    const pkt = doc.packetFields.slice(0, 8).map((f) => `${f.name}(${f.bits}b)`).join(" | ");
+    const pkt = doc.packetFields
+      .slice(0, 8)
+      .map((f) => `${f.name}(${f.bits}b)`)
+      .join(" | ");
     lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`Fields: ${pkt}`)}) Tj ET`);
     y -= 14;
   }
   y -= 8;
   for (const e of doc.edges.slice(0, 16)) {
-    lines.push(`BT /F1 9 Tf 48 ${y} Td (${safeText(`${e.from} -> ${e.to}${e.label ? ` (${e.label})` : ""}`)}) Tj ET`);
+    lines.push(
+      `BT /F1 9 Tf 48 ${y} Td (${safeText(`${e.from} -> ${e.to}${e.label ? ` (${e.label})` : ""}`)}) Tj ET`,
+    );
     y -= 14;
   }
 
@@ -84,7 +98,12 @@ export function buildVectorPdfBytes(doc: DiagramDocument, width: number, height:
 /**
  * Browser helper: rasterizes an SVG string to a PNG Blob at configurable scale (1x..4x).
  */
-export async function renderSvgToPngBlob(svg: string, width: number, height: number, scale = 2): Promise<Blob> {
+export async function renderSvgToPngBlob(
+  svg: string,
+  width: number,
+  height: number,
+  scale = 2,
+): Promise<Blob> {
   if (typeof document === "undefined") {
     throw new Error("DOM Canvas is required for client-side PNG rasterization.");
   }

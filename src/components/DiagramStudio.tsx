@@ -309,26 +309,57 @@ export function DiagramStudio() {
               PyLens Diagram Studio
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Natural-language generation, editorial SVG/HTML rendering, geometry validation, 4-format import, and multi-format export.
+              Natural-language generation, editorial SVG/HTML rendering, geometry validation,
+              4-format import, and multi-format export.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" onClick={handleSaveDiagram} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleSaveDiagram}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Save className="size-3.5" /> Save
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handleExport("svg")} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleExport("svg")}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Download className="size-3.5" /> SVG
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handleExport("html")} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleExport("html")}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Download className="size-3.5" /> HTML
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handleExport("png")} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleExport("png")}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Download className="size-3.5" /> PNG ({pngScale}x)
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handleExport("pdf")} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleExport("pdf")}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Download className="size-3.5" /> PDF
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handleExport("json")} className="gap-1.5 font-mono text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleExport("json")}
+              className="gap-1.5 font-mono text-xs"
+            >
               <Code2 className="size-3.5" /> Registry JSON
             </Button>
           </div>
@@ -366,7 +397,11 @@ export function DiagramStudio() {
                 disabled={runGenerate.isPending}
                 className="w-full gap-2 bg-neon font-mono text-xs text-background hover:bg-neon/90"
               >
-                {runGenerate.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Wand2 className="size-3.5" />}
+                {runGenerate.isPending ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Wand2 className="size-3.5" />
+                )}
                 Generate Diagram
               </Button>
               {doc.explanation && (
@@ -421,7 +456,9 @@ export function DiagramStudio() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">Profile</label>
+                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">
+                    Profile
+                  </label>
                   <Select
                     value={profile.id}
                     onValueChange={(id) => {
@@ -443,10 +480,14 @@ export function DiagramStudio() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">Size</label>
+                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">
+                    Size
+                  </label>
                   <Select
                     value={profile.sizePreset}
-                    onValueChange={(val) => setProfile({ ...profile, sizePreset: val as SizePreset })}
+                    onValueChange={(val) =>
+                      setProfile({ ...profile, sizePreset: val as SizePreset })
+                    }
                   >
                     <SelectTrigger className="h-8 font-mono text-xs">
                       <SelectValue />
@@ -462,10 +503,14 @@ export function DiagramStudio() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">Detail</label>
+                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">
+                    Detail
+                  </label>
                   <Select
                     value={profile.detailPreset}
-                    onValueChange={(val) => setProfile({ ...profile, detailPreset: val as DetailPreset })}
+                    onValueChange={(val) =>
+                      setProfile({ ...profile, detailPreset: val as DetailPreset })
+                    }
                   >
                     <SelectTrigger className="h-8 font-mono text-xs">
                       <SelectValue />
@@ -481,7 +526,9 @@ export function DiagramStudio() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">Custom Accent</label>
+                  <label className="mb-1 block font-mono text-[10px] text-muted-foreground">
+                    Custom Accent
+                  </label>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="color"
@@ -517,7 +564,9 @@ export function DiagramStudio() {
                     className="rounded border border-input bg-background px-1.5 py-0.5 text-xs text-foreground"
                   >
                     {[1, 2, 3, 4].map((s) => (
-                      <option key={s} value={s}>{s}x</option>
+                      <option key={s} value={s}>
+                        {s}x
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -549,8 +598,8 @@ export function DiagramStudio() {
                 </Select>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Static-first &amp; prefers-reduced-motion compliant. HTML export includes interactive playback for{" "}
-                <code>step</code> &amp; <code>reveal</code>.
+                Static-first &amp; prefers-reduced-motion compliant. HTML export includes
+                interactive playback for <code>step</code> &amp; <code>reveal</code>.
               </p>
             </section>
           </aside>
@@ -560,9 +609,15 @@ export function DiagramStudio() {
             <Tabs value={rightTab} onValueChange={setRightTab}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <TabsList>
-                  <TabsTrigger value="preview" className="font-mono text-xs">Preview</TabsTrigger>
-                  <TabsTrigger value="edit" className="font-mono text-xs">Edit &amp; JSON</TabsTrigger>
-                  <TabsTrigger value="import" className="font-mono text-xs">Import</TabsTrigger>
+                  <TabsTrigger value="preview" className="font-mono text-xs">
+                    Preview
+                  </TabsTrigger>
+                  <TabsTrigger value="edit" className="font-mono text-xs">
+                    Edit &amp; JSON
+                  </TabsTrigger>
+                  <TabsTrigger value="import" className="font-mono text-xs">
+                    Import
+                  </TabsTrigger>
                   <TabsTrigger value="validate" className="font-mono text-xs">
                     Validation ({report.score})
                   </TabsTrigger>
@@ -581,7 +636,9 @@ export function DiagramStudio() {
                   >
                     <ZoomOut className="size-3.5" />
                   </Button>
-                  <span className="w-11 text-center font-mono text-[11px] text-muted-foreground">{zoom}%</span>
+                  <span className="w-11 text-center font-mono text-[11px] text-muted-foreground">
+                    {zoom}%
+                  </span>
                   <Button
                     size="icon"
                     variant="outline"
@@ -615,7 +672,9 @@ export function DiagramStudio() {
                       variant="outline"
                       className={cn(
                         "font-mono text-[10px]",
-                        report.valid ? "border-neon/40 text-neon" : "border-destructive/40 text-destructive",
+                        report.valid
+                          ? "border-neon/40 text-neon"
+                          : "border-destructive/40 text-destructive",
                       )}
                     >
                       {report.valid ? "VALID" : `${report.errorCount} ERRORS`} · {report.score}/100
@@ -678,15 +737,26 @@ export function DiagramStudio() {
                         Import into PyLens Design System
                       </span>
                     </div>
-                    <Select value={importFormat} onValueChange={(v) => setImportFormat(v as ImportFormat)}>
+                    <Select
+                      value={importFormat}
+                      onValueChange={(v) => setImportFormat(v as ImportFormat)}
+                    >
                       <SelectTrigger className="h-8 w-40 font-mono text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="mermaid" className="font-mono text-xs">Mermaid</SelectItem>
-                        <SelectItem value="drawio" className="font-mono text-xs">Draw.io (.drawio XML)</SelectItem>
-                        <SelectItem value="excalidraw" className="font-mono text-xs">Excalidraw (.json)</SelectItem>
-                        <SelectItem value="plantuml" className="font-mono text-xs">PlantUML (.puml)</SelectItem>
+                        <SelectItem value="mermaid" className="font-mono text-xs">
+                          Mermaid
+                        </SelectItem>
+                        <SelectItem value="drawio" className="font-mono text-xs">
+                          Draw.io (.drawio XML)
+                        </SelectItem>
+                        <SelectItem value="excalidraw" className="font-mono text-xs">
+                          Excalidraw (.json)
+                        </SelectItem>
+                        <SelectItem value="plantuml" className="font-mono text-xs">
+                          PlantUML (.puml)
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -701,12 +771,16 @@ export function DiagramStudio() {
 
                   {importErrors.length > 0 && (
                     <div className="rounded border border-destructive/40 bg-destructive/10 p-3 font-mono text-xs text-destructive space-y-1">
-                      {importErrors.map((e, i) => <div key={i}>{e}</div>)}
+                      {importErrors.map((e, i) => (
+                        <div key={i}>{e}</div>
+                      ))}
                     </div>
                   )}
                   {importWarnings.length > 0 && (
                     <div className="rounded border border-warn/40 bg-warn/10 p-3 font-mono text-xs text-warn space-y-1">
-                      {importWarnings.map((w, i) => <div key={i}>{w}</div>)}
+                      {importWarnings.map((w, i) => (
+                        <div key={i}>{w}</div>
+                      ))}
                     </div>
                   )}
 
@@ -715,7 +789,11 @@ export function DiagramStudio() {
                     disabled={runImport.isPending}
                     className="gap-2 bg-neon font-mono text-xs text-background hover:bg-neon/90"
                   >
-                    {runImport.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <FileUp className="size-3.5" />}
+                    {runImport.isPending ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="size-3.5" />
+                    )}
                     Import &amp; Render
                   </Button>
                 </div>
@@ -742,20 +820,25 @@ export function DiagramStudio() {
                   {appliedFixes.length > 0 && (
                     <div className="rounded border border-neon/30 bg-neon/5 p-3 font-mono text-xs text-neon space-y-1">
                       <div className="font-semibold">Auto-Fixes Applied:</div>
-                      {appliedFixes.map((fix, i) => <div key={i}>• {fix}</div>)}
+                      {appliedFixes.map((fix, i) => (
+                        <div key={i}>• {fix}</div>
+                      ))}
                     </div>
                   )}
 
                   {report.findings.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      All geometry, WCAG contrast, accessibility metadata, and SVG safety checks passed.
+                      All geometry, WCAG contrast, accessibility metadata, and SVG safety checks
+                      passed.
                     </p>
                   ) : (
                     <div className="divide-y divide-border rounded-md border border-border">
                       {report.findings.map((f) => (
                         <div key={f.id} className="p-3 space-y-1">
                           <div className="flex items-center gap-2 font-mono text-xs">
-                            <Badge variant="outline" className="text-[10px]">{f.severity.toUpperCase()}</Badge>
+                            <Badge variant="outline" className="text-[10px]">
+                              {f.severity.toUpperCase()}
+                            </Badge>
                             <span className="text-foreground font-semibold">{f.category}</span>
                           </div>
                           <p className="text-xs text-foreground/90">{f.message}</p>
@@ -771,7 +854,8 @@ export function DiagramStudio() {
                 <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
                   {savedDiagrams.length === 0 ? (
                     <div className="py-8 text-center text-xs text-muted-foreground">
-                      No saved diagrams yet. Click <strong>Save</strong> in the top bar to store the current diagram.
+                      No saved diagrams yet. Click <strong>Save</strong> in the top bar to store the
+                      current diagram.
                     </div>
                   ) : (
                     <div className="divide-y divide-border rounded-md border border-border">

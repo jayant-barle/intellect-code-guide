@@ -13,7 +13,8 @@ export interface LanguageStat {
 
 export interface FrameworkDetected {
   name: string;
-  category: "Backend" | "Frontend" | "Database/ORM" | "Testing" | "Build/Tooling" | "ML/AI" | "Other";
+  category:
+    "Backend" | "Frontend" | "Database/ORM" | "Testing" | "Build/Tooling" | "ML/AI" | "Other";
   evidence: string;
 }
 

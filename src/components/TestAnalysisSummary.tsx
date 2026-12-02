@@ -25,7 +25,10 @@ export function TestAnalysisSummary({ analysis, isAnalyzing }: TestAnalysisSumma
       <div className="rounded-lg border border-border/60 bg-surface/40 p-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <Code2 className="size-4 text-muted-foreground/70" />
-          <span>Paste Python code and click <strong>Analyze</strong> or <strong>Generate Tests</strong> to inspect functions and syntax.</span>
+          <span>
+            Paste Python code and click <strong>Analyze</strong> or <strong>Generate Tests</strong>{" "}
+            to inspect functions and syntax.
+          </span>
         </div>
       </div>
     );
@@ -92,7 +95,9 @@ export function TestAnalysisSummary({ analysis, isAnalyzing }: TestAnalysisSumma
       {/* Numerical Metrics Summary */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         <div className="rounded-md border border-border/50 bg-surface-2/40 p-2 text-center">
-          <div className="font-mono text-base font-semibold text-foreground">{metrics.functions}</div>
+          <div className="font-mono text-base font-semibold text-foreground">
+            {metrics.functions}
+          </div>
           <div className="text-[10px] text-muted-foreground">Functions</div>
         </div>
         <div className="rounded-md border border-border/50 bg-surface-2/40 p-2 text-center">
@@ -104,7 +109,9 @@ export function TestAnalysisSummary({ analysis, isAnalyzing }: TestAnalysisSumma
           <div className="text-[10px] text-muted-foreground">Methods</div>
         </div>
         <div className="rounded-md border border-border/50 bg-surface-2/40 p-2 text-center">
-          <div className="font-mono text-base font-semibold text-foreground">{metrics.branches}</div>
+          <div className="font-mono text-base font-semibold text-foreground">
+            {metrics.branches}
+          </div>
           <div className="text-[10px] text-muted-foreground">Branches</div>
         </div>
         <div className="rounded-md border border-border/50 bg-surface-2/40 p-2 text-center">
@@ -161,7 +168,8 @@ export function TestAnalysisSummary({ analysis, isAnalyzing }: TestAnalysisSumma
             {boundaryConditions.length > 0 && (
               <span className="inline-flex items-center gap-1 text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20 font-mono">
                 <GitBranch className="size-2.5" />
-                {boundaryConditions.length} Boundary Checks ({[...new Set(boundaryConditions)].slice(0, 4).join(", ")})
+                {boundaryConditions.length} Boundary Checks (
+                {[...new Set(boundaryConditions)].slice(0, 4).join(", ")})
               </span>
             )}
             {imports.length > 0 && (

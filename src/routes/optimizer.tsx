@@ -61,7 +61,8 @@ export const Route = createFileRoute("/optimizer")({
       { property: "og:title", content: "AI Performance Optimizer — PyLens" },
       {
         property: "og:description",
-        content: "Identify Python algorithmic bottlenecks, set lookups, and benchmark execution time.",
+        content:
+          "Identify Python algorithmic bottlenecks, set lookups, and benchmark execution time.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -85,7 +86,9 @@ common = find_common(sample_a, sample_b)
 
 function OptimizerPage() {
   const [code, setCode] = useState(DEFAULT_OPTIMIZER_CODE);
-  const [activeTab, setActiveTab] = useState<"overview" | "compare" | "benchmark" | "explain">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "compare" | "benchmark" | "explain">(
+    "overview",
+  );
   const [analysisResult, setAnalysisResult] = useState<PerformanceAnalysisResult | null>(null);
   const [benchmarkResult, setBenchmarkResult] = useState<BenchmarkResult | null>(null);
   const [copiedOptimized, setCopiedOptimized] = useState(false);
@@ -122,7 +125,9 @@ function OptimizerPage() {
       setAnalysisResult(data);
       setBenchmarkResult(null); // Reset past benchmark for new analysis
       if (!data.valid && data.syntaxError) {
-        toast.error(`Python syntax error at line ${data.syntaxError.line}: ${data.syntaxError.message}`);
+        toast.error(
+          `Python syntax error at line ${data.syntaxError.line}: ${data.syntaxError.message}`,
+        );
       } else if (data.isOptimal) {
         toast.success("Code analyzed: Current implementation is already optimal!");
       } else {
@@ -272,7 +277,8 @@ function OptimizerPage() {
             </h1>
             <p className="mt-1.5 max-w-2xl text-xs text-muted-foreground leading-relaxed">
               Detect loops, redundant calculations, and inefficient data structures in Python code.
-              Compare theoretical Big-O complexity with empirical execution benchmarks in a secure sandbox.
+              Compare theoretical Big-O complexity with empirical execution benchmarks in a secure
+              sandbox.
             </p>
           </div>
 
@@ -363,17 +369,14 @@ function OptimizerPage() {
 
               {/* Code Editor */}
               <div className="min-h-[420px] max-h-[580px] overflow-hidden">
-                <CodeEditor
-                  value={code}
-                  onChange={setCode}
-                  highlightLine={syntaxHighlightLine}
-                />
+                <CodeEditor value={code} onChange={setCode} highlightLine={syntaxHighlightLine} />
               </div>
 
               {/* Editor Bottom Bar with Primary Analyze Button */}
               <div className="flex items-center justify-between border-t border-border bg-surface-2/40 p-3">
                 <span className="text-[11px] text-muted-foreground font-mono">
-                  Press <kbd className="rounded border bg-surface px-1 text-[10px]">Ctrl+Enter</kbd> to analyze
+                  Press <kbd className="rounded border bg-surface px-1 text-[10px]">Ctrl+Enter</kbd>{" "}
+                  to analyze
                 </span>
                 <Button
                   onClick={handleAnalyze}
@@ -387,8 +390,7 @@ function OptimizerPage() {
                     </>
                   ) : (
                     <>
-                      <Zap className="size-3.5 fill-current" />
-                      ⚡ Analyze Performance
+                      <Zap className="size-3.5 fill-current" />⚡ Analyze Performance
                     </>
                   )}
                 </Button>
@@ -495,9 +497,12 @@ function OptimizerPage() {
                     </div>
                     <div className="rounded border border-border/40 bg-surface p-2 col-span-4 sm:col-span-1">
                       <div className="text-base font-bold text-neon">
-                        {analysisResult.complexity.currentTime} → {analysisResult.complexity.potentialTime}
+                        {analysisResult.complexity.currentTime} →{" "}
+                        {analysisResult.complexity.potentialTime}
                       </div>
-                      <div className="text-[10px] text-muted-foreground uppercase">Scaling Gain</div>
+                      <div className="text-[10px] text-muted-foreground uppercase">
+                        Scaling Gain
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -537,7 +542,10 @@ function OptimizerPage() {
                   </div>
 
                   {/* 1. Overview & Bottlenecks */}
-                  <TabsContent value="overview" className="p-4 space-y-3.5 m-0 focus-visible:outline-none">
+                  <TabsContent
+                    value="overview"
+                    className="p-4 space-y-3.5 m-0 focus-visible:outline-none"
+                  >
                     {analysisResult.isOptimal ? (
                       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3">
                         <div className="grid size-12 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 mx-auto border border-emerald-500/30">
@@ -548,10 +556,18 @@ function OptimizerPage() {
                             No Significant Performance Optimization Detected
                           </h3>
                           <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-                            Time Complexity: <strong className="text-foreground">{analysisResult.complexity.currentTime}</strong> • Space Complexity: <strong className="text-foreground">{analysisResult.complexity.currentSpace}</strong>
+                            Time Complexity:{" "}
+                            <strong className="text-foreground">
+                              {analysisResult.complexity.currentTime}
+                            </strong>{" "}
+                            • Space Complexity:{" "}
+                            <strong className="text-foreground">
+                              {analysisResult.complexity.currentSpace}
+                            </strong>
                           </p>
                           <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed pt-1">
-                            The current implementation is already efficient and does not exhibit quadratic iterations, redundant allocations, or unmemoized recursion.
+                            The current implementation is already efficient and does not exhibit
+                            quadratic iterations, redundant allocations, or unmemoized recursion.
                           </p>
                         </div>
                       </div>
@@ -565,7 +581,10 @@ function OptimizerPage() {
                   </TabsContent>
 
                   {/* 2. Original vs Optimized Diff View */}
-                  <TabsContent value="compare" className="p-4 space-y-3.5 m-0 focus-visible:outline-none">
+                  <TabsContent
+                    value="compare"
+                    className="p-4 space-y-3.5 m-0 focus-visible:outline-none"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                       <span className="font-mono text-xs font-semibold text-foreground flex items-center gap-1.5">
                         <FileCode2 className="size-4 text-neon" />
@@ -578,7 +597,11 @@ function OptimizerPage() {
                           onClick={handleCopyOptimized}
                           className="h-7 gap-1 font-mono text-xs border-border bg-surface hover:bg-surface-2"
                         >
-                          {copiedOptimized ? <Check className="size-3 text-neon" /> : <Copy className="size-3" />}
+                          {copiedOptimized ? (
+                            <Check className="size-3 text-neon" />
+                          ) : (
+                            <Copy className="size-3" />
+                          )}
                           {copiedOptimized ? "Copied" : "Copy Optimized"}
                         </Button>
                         <Button
@@ -635,8 +658,9 @@ function OptimizerPage() {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Paste your Python code on the left, then click{" "}
                     <strong className="text-foreground">⚡ Analyze Performance</strong>. PyLens will
-                    analyze the AST for nested loops, repeated computations, and memory bloat, compute
-                    theoretical Big-O scaling, and provide an empirical benchmark in an isolated sandbox.
+                    analyze the AST for nested loops, repeated computations, and memory bloat,
+                    compute theoretical Big-O scaling, and provide an empirical benchmark in an
+                    isolated sandbox.
                   </p>
                 </div>
                 <Button

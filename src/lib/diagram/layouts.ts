@@ -63,7 +63,10 @@ function nodeWidthFor(node: DiagramNode): number {
     (max, f) => Math.max(max, estimateTextWidth(f, 9.5, true) + 28),
     0,
   );
-  return Math.max(GEOMETRY_RULES.defaultNodeWidth, Math.min(250, labelW, Math.max(labelW, subW, fieldW)));
+  return Math.max(
+    GEOMETRY_RULES.defaultNodeWidth,
+    Math.min(250, labelW, Math.max(labelW, subW, fieldW)),
+  );
 }
 
 function assignTopologicalRanks(nodes: DiagramNode[], edges: DiagramDocument["edges"]): number[] {
@@ -101,7 +104,10 @@ function assignTopologicalRanks(nodes: DiagramNode[], edges: DiagramDocument["ed
   return rank;
 }
 
-function routeAllEdges(doc: DiagramDocument, rectMap: Map<string, PositionedRect>): PositionedEdge[] {
+function routeAllEdges(
+  doc: DiagramDocument,
+  rectMap: Map<string, PositionedRect>,
+): PositionedEdge[] {
   const outCounts = new Map<string, number>();
   const inCounts = new Map<string, number>();
   for (const e of doc.edges) {
@@ -216,7 +222,7 @@ function layoutGraphFamily(
           fields: n.fields,
           methods: n.methods,
           step: n.step,
-          shape: n.kind === "decision" ? "diamond" : shapeOverride ?? "rect",
+          shape: n.kind === "decision" ? "diamond" : (shapeOverride ?? "rect"),
         };
         positionedNodes.push(rect);
         rectMap.set(n.id, rect);
@@ -250,7 +256,7 @@ function layoutGraphFamily(
           fields: n.fields,
           methods: n.methods,
           step: n.step,
-          shape: n.kind === "decision" ? "diamond" : shapeOverride ?? "rect",
+          shape: n.kind === "decision" ? "diamond" : (shapeOverride ?? "rect"),
         };
         positionedNodes.push(rect);
         rectMap.set(n.id, rect);
@@ -281,7 +287,13 @@ function layoutGraphFamily(
     zones,
     edges,
     customSvg: "",
-    blockRegistry: buildBlockRegistry(doc, Math.round(maxX), Math.round(maxY), positionedNodes, edges),
+    blockRegistry: buildBlockRegistry(
+      doc,
+      Math.round(maxX),
+      Math.round(maxY),
+      positionedNodes,
+      edges,
+    ),
   };
 }
 
@@ -292,7 +304,8 @@ function layoutSequence(
   tokens: DesignTokens,
   typo: TypographyTokens,
 ): LayoutResult {
-  const actors = doc.nodes.length > 0 ? doc.nodes : [{ id: "a", label: "Client", kind: "user" as const }];
+  const actors =
+    doc.nodes.length > 0 ? doc.nodes : [{ id: "a", label: "Client", kind: "user" as const }];
   const padX = 70;
   const actorW = 136;
   const actorH = 44;
@@ -337,14 +350,18 @@ function layoutSequence(
     const x2 = actorCenterX.get(e.to);
     if (x1 === undefined || x2 === undefined) return;
     const y = topY + actorH + 46 + idx * msgGap;
-    const stroke = e.role === "accent" ? tokens.accent : e.role === "link" ? tokens.link : tokens.muted;
-    const marker = e.role === "accent" ? "dd-arrow-accent" : e.role === "link" ? "dd-arrow-link" : "dd-arrow";
+    const stroke =
+      e.role === "accent" ? tokens.accent : e.role === "link" ? tokens.link : tokens.muted;
+    const marker =
+      e.role === "accent" ? "dd-arrow-accent" : e.role === "link" ? "dd-arrow-link" : "dd-arrow";
     const dash = e.style === "dashed" ? ' stroke-dasharray="5,4"' : "";
 
     if (x1 === x2) {
       // Self-call orthogonal loop
       const d = `M ${x1} ${y} L ${x1 + 42} ${y} L ${x1 + 42} ${y + 22} L ${x1} ${y + 22}`;
-      parts.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash} marker-end="url(#${marker})"/>`);
+      parts.push(
+        `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash} marker-end="url(#${marker})"/>`,
+      );
       if (e.label) {
         parts.push(
           `<text x="${x1 + 48}" y="${y + 14}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${stroke}">${escapeXml(e.label)}</text>`,
@@ -358,7 +375,9 @@ function layoutSequence(
       if (e.label) {
         const mx = (x1 + x2) / 2;
         const lw = Math.min(200, estimateTextWidth(e.label, 9, true) + 12);
-        parts.push(`<rect x="${mx - lw / 2}" y="${y - 22}" width="${lw}" height="14" rx="3" fill="${tokens.paper}"/>`);
+        parts.push(
+          `<rect x="${mx - lw / 2}" y="${y - 22}" width="${lw}" height="14" rx="3" fill="${tokens.paper}"/>`,
+        );
         parts.push(
           `<text x="${mx}" y="${y - 12}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${stroke}">${escapeXml(e.label)}</text>`,
         );
@@ -384,11 +403,15 @@ function layoutLayersMedallion(
   tokens: DesignTokens,
   typo: TypographyTokens,
 ): LayoutResult {
-  const layers = doc.nodes.length > 0 ? doc.nodes : [{ id: "l1", label: "Layer 1", kind: "service" as const }];
+  const layers =
+    doc.nodes.length > 0 ? doc.nodes : [{ id: "l1", label: "Layer 1", kind: "service" as const }];
   const padX = 72;
   const padY = 48;
   const layerW = baseW - padX * 2;
-  const layerH = Math.max(66, Math.min(92, Math.floor((baseH - padY * 2 - (layers.length - 1) * 18) / layers.length)));
+  const layerH = Math.max(
+    66,
+    Math.min(92, Math.floor((baseH - padY * 2 - (layers.length - 1) * 18) / layers.length)),
+  );
   const totalH = Math.max(baseH, padY * 2 + layers.length * (layerH + 18));
 
   const nodes: PositionedRect[] = [];
@@ -455,41 +478,68 @@ function layoutCartesianChart(
   if (doc.type === "quadrant" || doc.type === "wardley") {
     const midX = padL + plotW / 2;
     const midY = padT + plotH / 2;
-    parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="6" fill="${tokens.paper2}" stroke="${tokens.ruleSolid}" stroke-width="1"/>`);
-    parts.push(`<line x1="${midX}" y1="${padT}" x2="${midX}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-dasharray="4,4"/>`);
-    parts.push(`<line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="${tokens.ruleSolid}" stroke-dasharray="4,4"/>`);
+    parts.push(
+      `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="6" fill="${tokens.paper2}" stroke="${tokens.ruleSolid}" stroke-width="1"/>`,
+    );
+    parts.push(
+      `<line x1="${midX}" y1="${padT}" x2="${midX}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-dasharray="4,4"/>`,
+    );
+    parts.push(
+      `<line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="${tokens.ruleSolid}" stroke-dasharray="4,4"/>`,
+    );
 
-    const axes = doc.quadrantAxes ?? (doc.type === "wardley"
-      ? { xLow: "Genesis", xHigh: "Commodity", yLow: "Invisible", yHigh: "Visible Value" }
-      : { xLow: "Low Effort", xHigh: "High Effort", yLow: "Low Impact", yHigh: "High Impact" });
+    const axes =
+      doc.quadrantAxes ??
+      (doc.type === "wardley"
+        ? { xLow: "Genesis", xHigh: "Commodity", yLow: "Invisible", yHigh: "Visible Value" }
+        : { xLow: "Low Effort", xHigh: "High Effort", yLow: "Low Impact", yHigh: "High Impact" });
 
-    parts.push(`<text x="${padL + 10}" y="${padT + 18}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.yHigh.toUpperCase())}</text>`);
-    parts.push(`<text x="${padL + plotW - 10}" y="${padT + plotH - 10}" text-anchor="end" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.xHigh.toUpperCase())}</text>`);
-    parts.push(`<text x="${padL + 10}" y="${padT + plotH - 10}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.xLow.toUpperCase())} / ${escapeXml(axes.yLow.toUpperCase())}</text>`);
+    parts.push(
+      `<text x="${padL + 10}" y="${padT + 18}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.yHigh.toUpperCase())}</text>`,
+    );
+    parts.push(
+      `<text x="${padL + plotW - 10}" y="${padT + plotH - 10}" text-anchor="end" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.xHigh.toUpperCase())}</text>`,
+    );
+    parts.push(
+      `<text x="${padL + 10}" y="${padT + plotH - 10}" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.soft}">${escapeXml(axes.xLow.toUpperCase())} / ${escapeXml(axes.yLow.toUpperCase())}</text>`,
+    );
 
     doc.nodes.forEach((n, i) => {
-      const rawX = typeof n.x === "number" ? (n.x > 1 ? n.x / 100 : n.x) : 0.2 + ((i * 0.23) % 0.65);
-      const rawY = typeof n.y === "number" ? (n.y > 1 ? n.y / 100 : n.y) : 0.25 + ((i * 0.19) % 0.55);
+      const rawX =
+        typeof n.x === "number" ? (n.x > 1 ? n.x / 100 : n.x) : 0.2 + ((i * 0.23) % 0.65);
+      const rawY =
+        typeof n.y === "number" ? (n.y > 1 ? n.y / 100 : n.y) : 0.25 + ((i * 0.19) % 0.55);
       const nx = Math.max(0.08, Math.min(0.92, rawX));
       const ny = Math.max(0.08, Math.min(0.92, rawY));
       const cx = Math.round(padL + nx * plotW);
       const cy = Math.round(padT + (1 - ny) * plotH);
       const col = n.focal ? tokens.accent : tokens.link;
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="${n.focal ? 8 : 6}" fill="${col}" stroke="${tokens.paper}" stroke-width="2"/>`);
-      parts.push(`<text x="${cx + 12}" y="${cy + 4}" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(n.label, 24))}</text>`);
+      parts.push(
+        `<circle cx="${cx}" cy="${cy}" r="${n.focal ? 8 : 6}" fill="${col}" stroke="${tokens.paper}" stroke-width="2"/>`,
+      );
+      parts.push(
+        `<text x="${cx + 12}" y="${cy + 4}" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(n.label, 24))}</text>`,
+      );
     });
   } else {
     // Bar, Waterfall, Line, Scatter
-    parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-width="1.2"/>`);
-    parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-width="1.2"/>`);
+    parts.push(
+      `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-width="1.2"/>`,
+    );
+    parts.push(
+      `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="${tokens.ruleSolid}" stroke-width="1.2"/>`,
+    );
 
-    const series: DiagramDocument["series"] = doc.series.length > 0
-      ? doc.series
-      : [{
-          name: "Metric",
-          focal: true,
-          values: doc.nodes.map((n, i) => ({ label: n.label, value: n.value ?? (i + 1) * 20 })),
-        }];
+    const series: DiagramDocument["series"] =
+      doc.series.length > 0
+        ? doc.series
+        : [
+            {
+              name: "Metric",
+              focal: true,
+              values: doc.nodes.map((n, i) => ({ label: n.label, value: n.value ?? (i + 1) * 20 })),
+            },
+          ];
 
     const allVals = series.flatMap((s) => s.values.map((v) => v.value));
     const maxVal = Math.max(10, ...allVals, 1);
@@ -498,7 +548,9 @@ function layoutCartesianChart(
 
     for (let g = 1; g <= 4; g++) {
       const gy = padT + (plotH * g) / 4;
-      parts.push(`<line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" stroke="${tokens.rule}" stroke-width="1"/>`);
+      parts.push(
+        `<line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" stroke="${tokens.rule}" stroke-width="1"/>`,
+      );
     }
 
     const items = series[0]?.values ?? [];
@@ -515,10 +567,17 @@ function layoutCartesianChart(
         const y1 = padT + plotH - ((Math.max(startVal, endVal) - minVal) / span) * plotH;
         const y2 = padT + plotH - ((Math.min(startVal, endVal) - minVal) / span) * plotH;
         const bh = Math.max(4, y2 - y1);
-        const fill = i === 0 || item.value < 0 ? tokens.accent : tokens.series[i % tokens.series.length];
-        parts.push(`<rect x="${bx}" y="${Math.round(y1)}" width="${Math.round(barW)}" height="${Math.round(bh)}" rx="4" fill="${fill}"/>`);
-        parts.push(`<text x="${bx + barW / 2}" y="${Math.round(y1) - 6}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.ink}">${item.value}</text>`);
-        parts.push(`<text x="${bx + barW / 2}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(item.label, 12))}</text>`);
+        const fill =
+          i === 0 || item.value < 0 ? tokens.accent : tokens.series[i % tokens.series.length];
+        parts.push(
+          `<rect x="${bx}" y="${Math.round(y1)}" width="${Math.round(barW)}" height="${Math.round(bh)}" rx="4" fill="${fill}"/>`,
+        );
+        parts.push(
+          `<text x="${bx + barW / 2}" y="${Math.round(y1) - 6}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.ink}">${item.value}</text>`,
+        );
+        parts.push(
+          `<text x="${bx + barW / 2}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(item.label, 12))}</text>`,
+        );
       });
     } else if (doc.type === "scatter") {
       series.forEach((s, si) => {
@@ -527,8 +586,12 @@ function layoutCartesianChart(
           const cx = Math.round(padL + ((i + 0.5) / Math.max(1, s.values.length)) * plotW);
           const cy = Math.round(padT + plotH - ((v.value - minVal) / span) * plotH);
           const r = Math.max(5, Math.min(18, v.size ?? 6));
-          parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.75" stroke="${tokens.paper}" stroke-width="1.5"/>`);
-          parts.push(`<text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.muted}">${escapeXml(truncateText(v.label, 10))}</text>`);
+          parts.push(
+            `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.75" stroke="${tokens.paper}" stroke-width="1.5"/>`,
+          );
+          parts.push(
+            `<text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.muted}">${escapeXml(truncateText(v.label, 10))}</text>`,
+          );
         });
       });
     } else {
@@ -545,9 +608,13 @@ function layoutCartesianChart(
           parts.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>`);
         }
         pts.forEach((p) => {
-          parts.push(`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="${tokens.paper}" stroke-width="1.5"/>`);
+          parts.push(
+            `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${col}" stroke="${tokens.paper}" stroke-width="1.5"/>`,
+          );
           if (si === 0) {
-            parts.push(`<text x="${p.x}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(p.label, 12))}</text>`);
+            parts.push(
+              `<text x="${p.x}" y="${padT + plotH + 18}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9" fill="${tokens.muted}">${escapeXml(truncateText(p.label, 12))}</text>`,
+            );
           }
         });
       });
@@ -578,14 +645,21 @@ function layoutRadialChart(
   const parts: string[] = [];
 
   if (doc.type === "loop") {
-    const steps = doc.nodes.length > 0 ? doc.nodes : [
-      { id: "1", label: "Observe", kind: "process" as const },
-      { id: "2", label: "Orient", kind: "process" as const },
-      { id: "3", label: "Decide", kind: "decision" as const },
-      { id: "4", label: "Act", kind: "service" as const },
-    ];
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${Math.round(radius * 0.42)}" fill="${tokens.accentTint}" stroke="${tokens.accent}" stroke-width="1.5"/>`);
-    parts.push(`<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(doc.title, 18))}</text>`);
+    const steps =
+      doc.nodes.length > 0
+        ? doc.nodes
+        : [
+            { id: "1", label: "Observe", kind: "process" as const },
+            { id: "2", label: "Orient", kind: "process" as const },
+            { id: "3", label: "Decide", kind: "decision" as const },
+            { id: "4", label: "Act", kind: "service" as const },
+          ];
+    parts.push(
+      `<circle cx="${cx}" cy="${cy}" r="${Math.round(radius * 0.42)}" fill="${tokens.accentTint}" stroke="${tokens.accent}" stroke-width="1.5"/>`,
+    );
+    parts.push(
+      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(doc.title, 18))}</text>`,
+    );
 
     const nodes: PositionedRect[] = [];
     steps.forEach((s, i) => {
@@ -612,7 +686,9 @@ function layoutRadialChart(
       const y1 = Math.round(cy + Math.sin(a1) * radius);
       const x2 = Math.round(cx + Math.cos(a2) * radius);
       const y2 = Math.round(cy + Math.sin(a2) * radius);
-      parts.push(`<path d="M ${x1} ${y1} A ${Math.round(radius)} ${Math.round(radius)} 0 0 1 ${x2} ${y2}" fill="none" stroke="${tokens.accent}" stroke-width="1.6" marker-end="url(#dd-arrow-accent)"/>`);
+      parts.push(
+        `<path d="M ${x1} ${y1} A ${Math.round(radius)} ${Math.round(radius)} 0 0 1 ${x2} ${y2}" fill="none" stroke="${tokens.accent}" stroke-width="1.6" marker-end="url(#dd-arrow-accent)"/>`,
+      );
     });
 
     return {
@@ -627,10 +703,15 @@ function layoutRadialChart(
   }
 
   // Radar & Polar
-  const cats = doc.categories.length >= 3 ? doc.categories : ["Latency", "Reliability", "Cost", "DX", "Security"];
+  const cats =
+    doc.categories.length >= 3
+      ? doc.categories
+      : ["Latency", "Reliability", "Cost", "DX", "Security"];
   for (let ring = 1; ring <= 4; ring++) {
     const r = (radius * ring) / 4;
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${Math.round(r)}" fill="none" stroke="${tokens.rule}" stroke-width="1"/>`);
+    parts.push(
+      `<circle cx="${cx}" cy="${cy}" r="${Math.round(r)}" fill="none" stroke="${tokens.rule}" stroke-width="1"/>`,
+    );
   }
   cats.forEach((c, i) => {
     const ang = (i / cats.length) * Math.PI * 2 - Math.PI / 2;
@@ -638,13 +719,24 @@ function layoutRadialChart(
     const y2 = Math.round(cy + Math.sin(ang) * radius);
     const lx = Math.round(cx + Math.cos(ang) * (radius + 22));
     const ly = Math.round(cy + Math.sin(ang) * (radius + 22));
-    parts.push(`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${tokens.ruleSolid}" stroke-width="1"/>`);
-    parts.push(`<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.muted}">${escapeXml(c)}</text>`);
+    parts.push(
+      `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${tokens.ruleSolid}" stroke-width="1"/>`,
+    );
+    parts.push(
+      `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.muted}">${escapeXml(c)}</text>`,
+    );
   });
 
-  const series = doc.series.length > 0
-    ? doc.series
-    : [{ name: "Score", focal: true, values: cats.map((label, i) => ({ label, value: 60 + ((i * 13) % 35) })) }];
+  const series =
+    doc.series.length > 0
+      ? doc.series
+      : [
+          {
+            name: "Score",
+            focal: true,
+            values: cats.map((label, i) => ({ label, value: 60 + ((i * 13) % 35) })),
+          },
+        ];
 
   series.forEach((s, si) => {
     const col = s.focal ? tokens.accent : tokens.series[si % tokens.series.length];
@@ -659,12 +751,16 @@ function layoutRadialChart(
     });
     if (doc.type === "polar") {
       pts.forEach((p) => {
-        parts.push(`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${col}" stroke-width="3"/>`);
+        parts.push(
+          `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${col}" stroke-width="3"/>`,
+        );
         parts.push(`<circle cx="${p.x}" cy="${p.y}" r="5" fill="${col}"/>`);
       });
     } else {
       const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
-      parts.push(`<polygon points="${poly}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/>`);
+      parts.push(
+        `<polygon points="${poly}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/>`,
+      );
     }
   });
 
@@ -701,16 +797,23 @@ function layoutMatrixGrid(
       const x = startX + c * (cellSize + gap);
       const y = startY + r * (cellSize + gap);
       const active = i < focalCount;
-      parts.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="4" fill="${active ? tokens.accent : tokens.paper2}" stroke="${tokens.rule}" stroke-width="1"/>`);
+      parts.push(
+        `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="4" fill="${active ? tokens.accent : tokens.paper2}" stroke="${tokens.rule}" stroke-width="1"/>`,
+      );
     }
-    parts.push(`<text x="${baseW / 2}" y="${startY + 10 * (cellSize + gap) + 28}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="11" fill="${tokens.ink}">${focalCount}% (${focalCount}/100 units)</text>`);
+    parts.push(
+      `<text x="${baseW / 2}" y="${startY + 10 * (cellSize + gap) + 28}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="11" fill="${tokens.ink}">${focalCount}% (${focalCount}/100 units)</text>`,
+    );
   } else if (doc.type === "treemap") {
-    const items = doc.nodes.length > 0 ? doc.nodes : [
-      { id: "a", label: "Core Engine", value: 45, kind: "service" as const, focal: true },
-      { id: "b", label: "UI Shell", value: 25, kind: "service" as const },
-      { id: "c", label: "Validators", value: 18, kind: "service" as const },
-      { id: "d", label: "Exporters", value: 12, kind: "service" as const },
-    ];
+    const items =
+      doc.nodes.length > 0
+        ? doc.nodes
+        : [
+            { id: "a", label: "Core Engine", value: 45, kind: "service" as const, focal: true },
+            { id: "b", label: "UI Shell", value: 25, kind: "service" as const },
+            { id: "c", label: "Validators", value: 18, kind: "service" as const },
+            { id: "d", label: "Exporters", value: 12, kind: "service" as const },
+          ];
     const pad = 56;
     const areaW = baseW - pad * 2;
     const areaH = baseH - pad * 2;
@@ -720,12 +823,21 @@ function layoutMatrixGrid(
       const ratio = Math.max(1, n.value ?? 10) / totalVal;
       const remaining = pad + areaW - curX;
       if (remaining < 12) return;
-      const w = idx === items.length - 1 ? remaining : Math.min(remaining, Math.max(40, Math.round(areaW * ratio)));
+      const w =
+        idx === items.length - 1
+          ? remaining
+          : Math.min(remaining, Math.max(40, Math.round(areaW * ratio)));
       const fill = n.focal ? tokens.accentTint : tokens.paper2;
       const stroke = n.focal ? tokens.accent : tokens.ruleSolid;
-      parts.push(`<rect x="${curX}" y="${pad}" width="${w - 4}" height="${areaH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`);
-      parts.push(`<text x="${curX + 12}" y="${pad + 24}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(n.label, 18))}</text>`);
-      parts.push(`<text x="${curX + 12}" y="${pad + 42}" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.soft}">${Math.round(ratio * 100)}%</text>`);
+      parts.push(
+        `<rect x="${curX}" y="${pad}" width="${w - 4}" height="${areaH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`,
+      );
+      parts.push(
+        `<text x="${curX + 12}" y="${pad + 24}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(n.label, 18))}</text>`,
+      );
+      parts.push(
+        `<text x="${curX + 12}" y="${pad + 42}" font-family="${escapeXml(typo.monoFont)}" font-size="9.5" fill="${tokens.soft}">${Math.round(ratio * 100)}%</text>`,
+      );
       curX += w;
     });
   } else {
@@ -746,18 +858,26 @@ function layoutMatrixGrid(
     const cellH = 44;
 
     matrix.cols.forEach((col, c) => {
-      parts.push(`<text x="${padX + c * cellW + cellW / 2}" y="${padY - 14}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" font-weight="600" fill="${tokens.ink}">${escapeXml(col)}</text>`);
+      parts.push(
+        `<text x="${padX + c * cellW + cellW / 2}" y="${padY - 14}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" font-weight="600" fill="${tokens.ink}">${escapeXml(col)}</text>`,
+      );
     });
     matrix.rows.forEach((row, r) => {
       const y = padY + r * cellH;
-      parts.push(`<text x="${padX - 14}" y="${y + cellH / 2 + 4}" text-anchor="end" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(row)}</text>`);
+      parts.push(
+        `<text x="${padX - 14}" y="${y + cellH / 2 + 4}" text-anchor="end" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(row)}</text>`,
+      );
       matrix.cols.forEach((_, c) => {
         const val = matrix.cells[r]?.[c] ?? "";
         const x = padX + c * cellW;
         const isNum = typeof val === "number";
         const strong = isNum ? val > 60 : String(val).includes("W");
-        parts.push(`<rect x="${x + 2}" y="${y + 2}" width="${cellW - 4}" height="${cellH - 4}" rx="4" fill="${strong ? tokens.accentTint : tokens.paper2}" stroke="${strong ? tokens.accent : tokens.rule}" stroke-width="1"/>`);
-        parts.push(`<text x="${x + cellW / 2}" y="${y + cellH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" fill="${strong ? tokens.accent : tokens.muted}">${escapeXml(String(val))}</text>`);
+        parts.push(
+          `<rect x="${x + 2}" y="${y + 2}" width="${cellW - 4}" height="${cellH - 4}" rx="4" fill="${strong ? tokens.accentTint : tokens.paper2}" stroke="${strong ? tokens.accent : tokens.rule}" stroke-width="1"/>`,
+        );
+        parts.push(
+          `<text x="${x + cellW / 2}" y="${y + cellH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="10" fill="${strong ? tokens.accent : tokens.muted}">${escapeXml(String(val))}</text>`,
+        );
       });
     });
   }
@@ -780,15 +900,18 @@ function layoutPacketBitfield(
   tokens: DesignTokens,
   typo: TypographyTokens,
 ): LayoutResult {
-  const fields = doc.packetFields.length > 0 ? doc.packetFields : [
-    { name: "Version", bits: 4 },
-    { name: "IHL", bits: 4 },
-    { name: "Type of Service", bits: 8 },
-    { name: "Total Length", bits: 16, focal: true },
-    { name: "Identification", bits: 16 },
-    { name: "Flags", bits: 3 },
-    { name: "Fragment Offset", bits: 13 },
-  ];
+  const fields =
+    doc.packetFields.length > 0
+      ? doc.packetFields
+      : [
+          { name: "Version", bits: 4 },
+          { name: "IHL", bits: 4 },
+          { name: "Type of Service", bits: 8 },
+          { name: "Total Length", bits: 16, focal: true },
+          { name: "Identification", bits: 16 },
+          { name: "Flags", bits: 3 },
+          { name: "Fragment Offset", bits: 13 },
+        ];
   const bitsPerRow = 32;
   const padX = 64;
   const padY = 64;
@@ -799,7 +922,9 @@ function layoutPacketBitfield(
 
   for (let b = 0; b <= bitsPerRow; b += 4) {
     const bx = padX + b * bitW;
-    parts.push(`<text x="${bx}" y="${padY - 12}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.soft}">${b}</text>`);
+    parts.push(
+      `<text x="${bx}" y="${padY - 12}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.soft}">${b}</text>`,
+    );
   }
 
   let bitCursor = 0;
@@ -812,9 +937,15 @@ function layoutPacketBitfield(
       const x = padX + bitCursor * bitW;
       const y = padY + row * (rowH + 12);
       const w = take * bitW;
-      parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="${f.focal ? tokens.accentTint : tokens.paper2}" stroke="${f.focal ? tokens.accent : tokens.ruleSolid}" stroke-width="1.2"/>`);
-      parts.push(`<text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(f.name, Math.max(4, Math.floor(w / 7))))}</text>`);
-      parts.push(`<text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.soft}">${take}b</text>`);
+      parts.push(
+        `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="${f.focal ? tokens.accentTint : tokens.paper2}" stroke="${f.focal ? tokens.accent : tokens.ruleSolid}" stroke-width="1.2"/>`,
+      );
+      parts.push(
+        `<text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="11" font-weight="600" fill="${tokens.ink}">${escapeXml(truncateText(f.name, Math.max(4, Math.floor(w / 7))))}</text>`,
+      );
+      parts.push(
+        `<text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.soft}">${take}b</text>`,
+      );
       bitCursor += take;
       remaining -= take;
       if (bitCursor >= bitsPerRow) {
@@ -844,24 +975,39 @@ function layoutVennPyramid(
   typo: TypographyTokens,
 ): LayoutResult {
   const parts: string[] = [];
-  const items = doc.nodes.length > 0 ? doc.nodes : [
-    { id: "1", label: "Set A", kind: "service" as const, focal: true },
-    { id: "2", label: "Set B", kind: "service" as const },
-    { id: "3", label: "Set C", kind: "service" as const },
-  ];
+  const items =
+    doc.nodes.length > 0
+      ? doc.nodes
+      : [
+          { id: "1", label: "Set A", kind: "service" as const, focal: true },
+          { id: "2", label: "Set B", kind: "service" as const },
+          { id: "3", label: "Set C", kind: "service" as const },
+        ];
 
   if (doc.type === "venn") {
     const cx = baseW / 2;
     const cy = baseH / 2 + 10;
     const r = 120;
-    const offsets = items.length <= 2
-      ? [{ dx: -68, dy: 0 }, { dx: 68, dy: 0 }]
-      : [{ dx: -62, dy: -32 }, { dx: 62, dy: -32 }, { dx: 0, dy: 64 }];
+    const offsets =
+      items.length <= 2
+        ? [
+            { dx: -68, dy: 0 },
+            { dx: 68, dy: 0 },
+          ]
+        : [
+            { dx: -62, dy: -32 },
+            { dx: 62, dy: -32 },
+            { dx: 0, dy: 64 },
+          ];
     items.slice(0, 3).forEach((item, i) => {
       const off = offsets[i];
       const col = item.focal ? tokens.accent : tokens.series[i % tokens.series.length];
-      parts.push(`<circle cx="${cx + off.dx}" cy="${cy + off.dy}" r="${r}" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.8"/>`);
-      parts.push(`<text x="${cx + off.dx * 1.35}" y="${cy + off.dy * 1.35}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="13" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`);
+      parts.push(
+        `<circle cx="${cx + off.dx}" cy="${cy + off.dy}" r="${r}" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.8"/>`,
+      );
+      parts.push(
+        `<text x="${cx + off.dx * 1.35}" y="${cy + off.dy * 1.35}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="13" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`,
+      );
     });
   } else {
     // Pyramid / Funnel
@@ -877,8 +1023,12 @@ function layoutVennPyramid(
       const y = padY + i * tierH;
       const fill = item.focal ? tokens.accentTint : tokens.paper2;
       const stroke = item.focal ? tokens.accent : tokens.ruleSolid;
-      parts.push(`<rect x="${x}" y="${y + 4}" width="${w}" height="${tierH - 8}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`);
-      parts.push(`<text x="${baseW / 2}" y="${y + tierH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`);
+      parts.push(
+        `<rect x="${x}" y="${y + 4}" width="${w}" height="${tierH - 8}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`,
+      );
+      parts.push(
+        `<text x="${baseW / 2}" y="${y + tierH / 2 + 4}" text-anchor="middle" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`,
+      );
     });
   }
 
@@ -914,9 +1064,13 @@ function layoutSankey(
     const mx = (x1 + x2) / 2;
     const sw = Math.max(4, Math.min(28, (e.value ?? 20) / 3));
     const col = e.role === "accent" ? tokens.accent : tokens.series[i % tokens.series.length];
-    parts.push(`<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.42" stroke-width="${sw}"/>`);
+    parts.push(
+      `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-opacity="0.42" stroke-width="${sw}"/>`,
+    );
     if (e.label) {
-      parts.push(`<text x="${mx}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.ink}">${escapeXml(e.label)}</text>`);
+      parts.push(
+        `<text x="${mx}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle" font-family="${escapeXml(typo.monoFont)}" font-size="8.5" fill="${tokens.ink}">${escapeXml(e.label)}</text>`,
+      );
     }
   });
   return {
@@ -933,11 +1087,14 @@ function layoutAxonometric(
   tokens: DesignTokens,
   typo: TypographyTokens,
 ): LayoutResult {
-  const items = doc.nodes.length > 0 ? doc.nodes : [
-    { id: "1", label: "Application Tier", kind: "service" as const, focal: true },
-    { id: "2", label: "API Mesh", kind: "api" as const },
-    { id: "3", label: "Storage Engine", kind: "database" as const },
-  ];
+  const items =
+    doc.nodes.length > 0
+      ? doc.nodes
+      : [
+          { id: "1", label: "Application Tier", kind: "service" as const, focal: true },
+          { id: "2", label: "API Mesh", kind: "api" as const },
+          { id: "3", label: "Storage Engine", kind: "database" as const },
+        ];
   const cx = baseW / 2;
   const parts: string[] = [];
   const count = Math.min(6, items.length);
@@ -950,8 +1107,12 @@ function layoutAxonometric(
     const topPts = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
     const fill = item.focal ? tokens.accentTint : tokens.paper2;
     const stroke = item.focal ? tokens.accent : tokens.ruleSolid;
-    parts.push(`<polygon points="${topPts}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`);
-    parts.push(`<text x="${cx + rx + 24}" y="${cy + 4}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`);
+    parts.push(
+      `<polygon points="${topPts}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`,
+    );
+    parts.push(
+      `<text x="${cx + rx + 24}" y="${cy + 4}" font-family="${escapeXml(typo.bodyFont)}" font-size="12" font-weight="600" fill="${tokens.ink}">${escapeXml(item.label)}</text>`,
+    );
   });
 
   return {
@@ -1024,7 +1185,13 @@ export function buildSampleDocument(typeId: DiagramTypeId): DiagramDocument {
       ],
       zones: [],
       edges: [
-        { from: "client", to: "api", label: "GET /data (expired JWT)", role: "link", style: "solid" },
+        {
+          from: "client",
+          to: "api",
+          label: "GET /data (expired JWT)",
+          role: "link",
+          style: "solid",
+        },
         { from: "api", to: "client", label: "401 Unauthorized", role: "danger", style: "dashed" },
         { from: "client", to: "auth", label: "POST /oauth/token", role: "accent", style: "solid" },
         { from: "auth", to: "client", label: "200 OK (new JWT)", role: "accent", style: "dashed" },
@@ -1096,14 +1263,41 @@ export function buildSampleDocument(typeId: DiagramTypeId): DiagramDocument {
     title: `${meta.name} — PyLens Sample`,
     subtitle: meta.description,
     nodes: [
-      { id: "src", label: "Client Input", sublabel: "HTTPS / JSON", kind: "user", zoneId: "edge", step: 1 },
-      { id: "core", label: "Core Engine", sublabel: "Deterministic", kind: "api", focal: true, zoneId: "core", step: 2 },
-      { id: "cache", label: "Redis Cache", sublabel: "Sub-ms TTL", kind: "cache", zoneId: "core", step: 3 },
-      { id: "store", label: "Postgres Store", sublabel: "Supabase RLS", kind: "database", zoneId: "data", step: 4 },
+      {
+        id: "src",
+        label: "Client Input",
+        sublabel: "HTTPS / JSON",
+        kind: "user",
+        zoneId: "edge",
+        step: 1,
+      },
+      {
+        id: "core",
+        label: "Core Engine",
+        sublabel: "Deterministic",
+        kind: "api",
+        focal: true,
+        zoneId: "core",
+        step: 2,
+      },
+      {
+        id: "cache",
+        label: "Redis Cache",
+        sublabel: "Sub-ms TTL",
+        kind: "cache",
+        zoneId: "core",
+        step: 3,
+      },
+      {
+        id: "store",
+        label: "Postgres Store",
+        sublabel: "Supabase RLS",
+        kind: "database",
+        zoneId: "data",
+        step: 4,
+      },
     ],
-    zones: [
-      { id: "core", label: "Application Core", eyebrow: "RUNTIME", accent: true },
-    ],
+    zones: [{ id: "core", label: "Application Core", eyebrow: "RUNTIME", accent: true }],
     edges: [
       { from: "src", to: "core", label: "Request", role: "link", style: "solid", step: 1 },
       { from: "core", to: "cache", label: "Lookup", role: "accent", style: "solid", step: 2 },

@@ -11,6 +11,7 @@ Extend **PyLens** (the TanStack Start + React + AI code analysis workspace) with
 ## 2. Goals & Non-Goals
 
 ### Goals
+
 - Support all **54 diagram types** from `cathrynlavery/diagram-design` via shared primitives and layout-family generators.
 - Provide **AI Diagram Intelligence** (Intent → Type Selection → Semantic Model → Layout → SVG/HTML → Validation → Preview) using PyLens's existing `ai-gateway.server.ts` with a deterministic local fallback.
 - Implement a **Design System** with light/dark themes, custom accent colors, semantic node styling, icons (database, API, user, server, external), arrow styles, size/detail presets, and saved project profiles.
@@ -21,11 +22,13 @@ Extend **PyLens** (the TanStack Start + React + AI code analysis workspace) with
 - Integrate natively into PyLens UI (`/diagrams` route + sidebar + MermaidChart upgrade) and expose CLI/MCP tools (`diagram-check`, `diagram-render`, `diagram-export`, `diagram-doctor`).
 
 ### Non-Goals
+
 - Creating a separate standalone frontend application.
 - Replacing PyLens's existing Python analysis, optimizer, test generator, or codebase analyzer routes.
 - Introducing paid external AI APIs outside PyLens's existing provider configuration.
 
 ## 3. Acceptance Criteria
+
 1. All 54 diagram types are registered, selectable, and render deterministically to clean SVG/HTML.
 2. Natural-language prompt generation works with AI Gateway and offline fallback.
 3. Light/dark themes, custom accents, and saved design profiles persist and style diagrams accurately.

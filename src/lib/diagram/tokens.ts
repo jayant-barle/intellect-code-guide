@@ -29,7 +29,10 @@ export const SIZE_DIMENSIONS: Record<SizePreset, { width: number; height: number
   presentation: { width: 1440, height: 840 },
 };
 
-export const DETAIL_BUDGETS: Record<DetailPreset, { maxNodes: number; showSublabels: boolean; showBadges: boolean }> = {
+export const DETAIL_BUDGETS: Record<
+  DetailPreset,
+  { maxNodes: number; showSublabels: boolean; showBadges: boolean }
+> = {
   overview: { maxNodes: 7, showSublabels: false, showBadges: false },
   balanced: { maxNodes: 14, showSublabels: true, showBadges: true },
   detailed: { maxNodes: 32, showSublabels: true, showBadges: true },
@@ -192,7 +195,9 @@ export function parseColor(color: string): RGBA {
       };
     }
   }
-  const rgbaMatch = c.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  const rgbaMatch = c.match(
+    /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i,
+  );
   if (rgbaMatch) {
     return {
       r: Number(rgbaMatch[1]),
@@ -234,12 +239,7 @@ export function contrastRatio(fgColor: string, bgColor: string): number {
 
 function rgbToHex(r: number, g: number, b: number): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
-  return (
-    "#" +
-    [clamp(r), clamp(g), clamp(b)]
-      .map((n) => n.toString(16).padStart(2, "0"))
-      .join("")
-  );
+  return "#" + [clamp(r), clamp(g), clamp(b)].map((n) => n.toString(16).padStart(2, "0")).join("");
 }
 
 /**
@@ -254,7 +254,12 @@ export function ensureContrastAccent(accentHex: string, paperHex: string, isDark
     const candidate = rgbToHex(rgb.r, rgb.g, rgb.b);
     if (contrastRatio(candidate, paperHex) >= 4.5) return candidate;
     if (isDark) {
-      rgb = { r: rgb.r + (255 - rgb.r) * 0.14, g: rgb.g + (255 - rgb.g) * 0.14, b: rgb.b + (255 - rgb.b) * 0.14, a: 1 };
+      rgb = {
+        r: rgb.r + (255 - rgb.r) * 0.14,
+        g: rgb.g + (255 - rgb.g) * 0.14,
+        b: rgb.b + (255 - rgb.b) * 0.14,
+        a: 1,
+      };
     } else {
       rgb = { r: rgb.r * 0.86, g: rgb.g * 0.86, b: rgb.b * 0.86, a: 1 };
     }
@@ -267,17 +272,35 @@ export function resolveTokens(profile: DesignProfile): DesignTokens {
   if (profile.skin === "terminal") {
     base = { ...TERMINAL_TOKENS, series: [...TERMINAL_TOKENS.series] as DesignTokens["series"] };
   } else if (profile.skin === "pylens") {
-    base = profile.theme === "dark"
-      ? { ...PYLENS_DARK_TOKENS, series: [...PYLENS_DARK_TOKENS.series] as DesignTokens["series"] }
-      : { ...PYLENS_LIGHT_TOKENS, series: [...PYLENS_LIGHT_TOKENS.series] as DesignTokens["series"] };
+    base =
+      profile.theme === "dark"
+        ? {
+            ...PYLENS_DARK_TOKENS,
+            series: [...PYLENS_DARK_TOKENS.series] as DesignTokens["series"],
+          }
+        : {
+            ...PYLENS_LIGHT_TOKENS,
+            series: [...PYLENS_LIGHT_TOKENS.series] as DesignTokens["series"],
+          };
   } else {
-    base = profile.theme === "dark"
-      ? { ...EDITORIAL_DARK_TOKENS, series: [...EDITORIAL_DARK_TOKENS.series] as DesignTokens["series"] }
-      : { ...EDITORIAL_LIGHT_TOKENS, series: [...EDITORIAL_LIGHT_TOKENS.series] as DesignTokens["series"] };
+    base =
+      profile.theme === "dark"
+        ? {
+            ...EDITORIAL_DARK_TOKENS,
+            series: [...EDITORIAL_DARK_TOKENS.series] as DesignTokens["series"],
+          }
+        : {
+            ...EDITORIAL_LIGHT_TOKENS,
+            series: [...EDITORIAL_LIGHT_TOKENS.series] as DesignTokens["series"],
+          };
   }
 
   if (profile.customAccent) {
-    const safeAccent = ensureContrastAccent(profile.customAccent, base.paper, profile.theme === "dark");
+    const safeAccent = ensureContrastAccent(
+      profile.customAccent,
+      base.paper,
+      profile.theme === "dark",
+    );
     const rgba = parseColor(safeAccent);
     base.accent = safeAccent;
     base.accentTint = `rgba(${rgba.r},${rgba.g},${rgba.b},${profile.theme === "dark" ? 0.14 : 0.09})`;

@@ -104,19 +104,95 @@ const LANGUAGE_EXTENSIONS: Record<string, { name: string; color: string; support
 };
 
 const PYTHON_STDLIB = new Set([
-  "os", "sys", "re", "json", "math", "time", "datetime", "random", "pathlib", "collections",
-  "itertools", "functools", "typing", "subprocess", "threading", "multiprocessing", "asyncio",
-  "unittest", "logging", "shutil", "tempfile", "hashlib", "base64", "urllib", "http", "io",
-  "copy", "uuid", "socket", "struct", "sqlite3", "csv", "xml", "html", "pickle", "traceback",
-  "inspect", "ast", "builtins", "contextlib", "dataclasses", "enum", "typing_extensions",
-  "glob", "operator", "queue", "signal", "platform", "argparse", "secrets", "string", "warnings"
+  "os",
+  "sys",
+  "re",
+  "json",
+  "math",
+  "time",
+  "datetime",
+  "random",
+  "pathlib",
+  "collections",
+  "itertools",
+  "functools",
+  "typing",
+  "subprocess",
+  "threading",
+  "multiprocessing",
+  "asyncio",
+  "unittest",
+  "logging",
+  "shutil",
+  "tempfile",
+  "hashlib",
+  "base64",
+  "urllib",
+  "http",
+  "io",
+  "copy",
+  "uuid",
+  "socket",
+  "struct",
+  "sqlite3",
+  "csv",
+  "xml",
+  "html",
+  "pickle",
+  "traceback",
+  "inspect",
+  "ast",
+  "builtins",
+  "contextlib",
+  "dataclasses",
+  "enum",
+  "typing_extensions",
+  "glob",
+  "operator",
+  "queue",
+  "signal",
+  "platform",
+  "argparse",
+  "secrets",
+  "string",
+  "warnings",
 ]);
 
 const NODE_STDLIB = new Set([
-  "fs", "path", "os", "http", "https", "child_process", "crypto", "events", "stream", "util",
-  "url", "buffer", "process", "readline", "assert", "zlib", "net", "tls", "dns", "cluster",
-  "perf_hooks", "v8", "vm", "worker_threads", "node:fs", "node:path", "node:os", "node:buffer",
-  "node:child_process", "node:crypto", "node:events", "node:stream", "node:util", "node:url"
+  "fs",
+  "path",
+  "os",
+  "http",
+  "https",
+  "child_process",
+  "crypto",
+  "events",
+  "stream",
+  "util",
+  "url",
+  "buffer",
+  "process",
+  "readline",
+  "assert",
+  "zlib",
+  "net",
+  "tls",
+  "dns",
+  "cluster",
+  "perf_hooks",
+  "v8",
+  "vm",
+  "worker_threads",
+  "node:fs",
+  "node:path",
+  "node:os",
+  "node:buffer",
+  "node:child_process",
+  "node:crypto",
+  "node:events",
+  "node:stream",
+  "node:util",
+  "node:url",
 ]);
 
 /**
@@ -241,7 +317,13 @@ print(json.dumps({
 }))
 `;
   try {
-    const { stdout, exitCode } = await runCommand("python", ["-c", pyScript], undefined, 3000, content);
+    const { stdout, exitCode } = await runCommand(
+      "python",
+      ["-c", pyScript],
+      undefined,
+      3000,
+      content,
+    );
     if (exitCode === 0 && stdout.trim()) {
       return JSON.parse(stdout.trim());
     }
@@ -250,7 +332,14 @@ print(json.dumps({
   }
 
   // Fallback regex parsing
-  const functions: { name: string; line: number; params: string[]; docstring?: string; lines?: number; returns?: string }[] = [];
+  const functions: {
+    name: string;
+    line: number;
+    params: string[];
+    docstring?: string;
+    lines?: number;
+    returns?: string;
+  }[] = [];
   const classes: { name: string; line: number; methodsCount: number; methods?: string[] }[] = [];
   const imports: string[] = [];
   const internalImports: string[] = [];
@@ -264,7 +353,10 @@ print(json.dumps({
       functions.push({
         name: fnMatch[1],
         line: idx + 1,
-        params: fnMatch[2].split(",").map((s) => s.trim().split(":")[0]).filter(Boolean),
+        params: fnMatch[2]
+          .split(",")
+          .map((s) => s.trim().split(":")[0])
+          .filter(Boolean),
         lines: 1,
       });
     }
@@ -273,7 +365,10 @@ print(json.dumps({
       classes.push({ name: clsMatch[1], line: idx + 1, methodsCount: 0 });
     }
     if (trimmed.startsWith("import ")) {
-      const imp = trimmed.replace(/^import\s+/, "").split(" ")[0].split(".")[0];
+      const imp = trimmed
+        .replace(/^import\s+/, "")
+        .split(" ")[0]
+        .split(".")[0];
       imports.push(imp);
       externalImports.push(imp);
     } else if (trimmed.startsWith("from ")) {
@@ -307,11 +402,13 @@ function scanFileForIssues(
   // 1. SECURITY CHECKS (Values are ALWAYS REDACTED)
   const secretPatterns = [
     {
-      pattern: /(['"])(?:sk[-_][a-zA-Z0-9_\-]{16,}|AKIA[0-9A-Z]{16}|ghp_[0-9a-zA-Z]{36}|AIza[0-9A-Za-z-_]{35}|xoxb-[0-9a-zA-Z-_]{24,})\1/i,
+      pattern:
+        /(['"])(?:sk[-_][a-zA-Z0-9_-]{16,}|AKIA[0-9A-Z]{16}|ghp_[0-9a-zA-Z]{36}|AIza[0-9A-Za-z-_]{35}|xoxb-[0-9a-zA-Z-_]{24,})\1/i,
       name: "Hardcoded API Key / Token",
     },
     {
-      pattern: /(?:api[_-]?key|secret[_-]?key|private[_-]?key|auth[_-]?token|access[_-]?token)\s*[:=]\s*['"][a-zA-Z0-9_\-.~]{8,}['"]/i,
+      pattern:
+        /(?:api[_-]?key|secret[_-]?key|private[_-]?key|auth[_-]?token|access[_-]?token)\s*[:=]\s*['"][a-zA-Z0-9_\-.~]{8,}['"]/i,
       name: "Hardcoded Secret Variable",
     },
     {
@@ -341,7 +438,8 @@ function scanFileForIssues(
           line: lineNum,
           title: `Potential Secret Detected: ${name}`,
           description: `Discovered a pattern matching ${name} embedded directly in source code. Value: [REDACTED].`,
-          recommendation: "Move sensitive credentials to environment variables or secret vaults. Never commit secrets.",
+          recommendation:
+            "Move sensitive credentials to environment variables or secret vaults. Never commit secrets.",
           snippet: line.replace(/(['"])(?:[a-zA-Z0-9_\-.~]{8,})\1/g, "$1[REDACTED]$1"),
           source: "static-analysis",
         });
@@ -359,15 +457,21 @@ function scanFileForIssues(
         file: relativePath,
         line: lineNum,
         title: "Dynamic Code Execution (eval / exec)",
-        description: "Executing arbitrary code via eval/exec can lead to Remote Code Execution (RCE) if input is untrusted.",
-        recommendation: "Avoid eval/exec; use safe parsing libraries like json.loads() or ast.literal_eval().",
+        description:
+          "Executing arbitrary code via eval/exec can lead to Remote Code Execution (RCE) if input is untrusted.",
+        recommendation:
+          "Avoid eval/exec; use safe parsing libraries like json.loads() or ast.literal_eval().",
         snippet: trimmed,
         source: "static-analysis",
       });
     }
 
     // Shell injection
-    if ((/subprocess\.(Popen|call|run)\(.*shell\s*=\s*True/.test(line) || /os\.system\(/.test(line)) && !trimmed.startsWith("#")) {
+    if (
+      (/subprocess\.(Popen|call|run)\(.*shell\s*=\s*True/.test(line) ||
+        /os\.system\(/.test(line)) &&
+      !trimmed.startsWith("#")
+    ) {
       issues.push({
         id: `sec_${relativePath}_${issueId++}`,
         category: "security",
@@ -377,7 +481,8 @@ function scanFileForIssues(
         file: relativePath,
         line: lineNum,
         title: "Shell Command Execution with Shell=True",
-        description: "Executing shell commands with shell=True or os.system() creates risk of command injection.",
+        description:
+          "Executing shell commands with shell=True or os.system() creates risk of command injection.",
         recommendation: "Pass command arguments as a list of strings with shell=False.",
         snippet: trimmed,
         source: "static-analysis",
@@ -385,7 +490,10 @@ function scanFileForIssues(
     }
 
     // SQL query concatenation
-    if (/(SELECT|INSERT|UPDATE|DELETE)\s+.*f['"]|\bcursor\.execute\(f['"]/.test(line) && !trimmed.startsWith("#")) {
+    if (
+      /(SELECT|INSERT|UPDATE|DELETE)\s+.*f['"]|\bcursor\.execute\(f['"]/.test(line) &&
+      !trimmed.startsWith("#")
+    ) {
       issues.push({
         id: `sec_${relativePath}_${issueId++}`,
         category: "security",
@@ -395,7 +503,8 @@ function scanFileForIssues(
         file: relativePath,
         line: lineNum,
         title: "Raw SQL String Formatting",
-        description: "Constructing SQL queries using f-strings or string concatenation exposes SQL Injection vulnerabilities.",
+        description:
+          "Constructing SQL queries using f-strings or string concatenation exposes SQL Injection vulnerabilities.",
         recommendation: "Use parameterized queries with placeholders (? or %s) or an ORM.",
         snippet: trimmed,
         source: "static-analysis",
@@ -403,7 +512,10 @@ function scanFileForIssues(
     }
 
     // Path traversal check
-    if ((/\bopen\s*\(.*\+.*['"]\.\./.test(line) || /os\.path\.join\(.*['"]\.\./.test(line)) && !trimmed.startsWith("#")) {
+    if (
+      (/\bopen\s*\(.*\+.*['"]\.\./.test(line) || /os\.path\.join\(.*['"]\.\./.test(line)) &&
+      !trimmed.startsWith("#")
+    ) {
       issues.push({
         id: `sec_${relativePath}_${issueId++}`,
         category: "security",
@@ -413,16 +525,22 @@ function scanFileForIssues(
         file: relativePath,
         line: lineNum,
         title: "Potential Path Traversal",
-        description: "Concatenating relative path segments ('..') into file open calls can allow unauthorized directory traversal.",
-        recommendation: "Sanitize paths using os.path.abspath and verify they reside within the allowed root directory.",
+        description:
+          "Concatenating relative path segments ('..') into file open calls can allow unauthorized directory traversal.",
+        recommendation:
+          "Sanitize paths using os.path.abspath and verify they reside within the allowed root directory.",
         snippet: trimmed,
         source: "static-analysis",
       });
     }
 
     // Sensitive data logging
-    if (/(?:logging|logger)\.(?:info|debug|warn|error)\(.*(?:password|token|secret|apiKey)/i.test(line) ||
-        /(?:print|console\.log)\(.*(?:password|token|secret|apiKey)/i.test(line)) {
+    if (
+      /(?:logging|logger)\.(?:info|debug|warn|error)\(.*(?:password|token|secret|apiKey)/i.test(
+        line,
+      ) ||
+      /(?:print|console\.log)\(.*(?:password|token|secret|apiKey)/i.test(line)
+    ) {
       if (!trimmed.startsWith("#") && !trimmed.startsWith("//")) {
         issues.push({
           id: `sec_${relativePath}_${issueId++}`,
@@ -433,7 +551,8 @@ function scanFileForIssues(
           file: relativePath,
           line: lineNum,
           title: "Sensitive Information Logging",
-          description: "Printing or logging sensitive variables (passwords, tokens) can lead to credential exposure in log aggregators.",
+          description:
+            "Printing or logging sensitive variables (passwords, tokens) can lead to credential exposure in log aggregators.",
           recommendation: "Mask or omit credentials before logging.",
           snippet: trimmed,
           source: "static-analysis",
@@ -454,8 +573,10 @@ function scanFileForIssues(
           file: relativePath,
           line: lineNum,
           title: "Mutable Default Argument",
-          description: "Python evaluates default arguments once at function definition time. Mutating it modifies state across calls.",
-          recommendation: "Use None as the default argument and initialize inside the function (e.g. if arg is None: arg = []).",
+          description:
+            "Python evaluates default arguments once at function definition time. Mutating it modifies state across calls.",
+          recommendation:
+            "Use None as the default argument and initialize inside the function (e.g. if arg is None: arg = []).",
           snippet: trimmed,
           source: "static-analysis",
         });
@@ -472,8 +593,10 @@ function scanFileForIssues(
           file: relativePath,
           line: lineNum,
           title: "Bare Except Clause",
-          description: "Catching bare 'except:' catches KeyboardInterrupt and SystemExit, hiding critical errors and preventing termination.",
-          recommendation: "Catch specific exceptions like 'except Exception:' or 'except (ValueError, KeyError):'.",
+          description:
+            "Catching bare 'except:' catches KeyboardInterrupt and SystemExit, hiding critical errors and preventing termination.",
+          recommendation:
+            "Catch specific exceptions like 'except Exception:' or 'except (ValueError, KeyError):'.",
           snippet: trimmed,
           source: "static-analysis",
         });
@@ -490,8 +613,10 @@ function scanFileForIssues(
           file: relativePath,
           line: lineNum,
           title: "File Opened Without Context Manager (Resource Leak)",
-          description: "Opening files without 'with open(...) as f:' risks leaving file descriptors open if an error occurs.",
-          recommendation: "Use the 'with open(...) as f:' pattern for automatic and safe resource cleanup.",
+          description:
+            "Opening files without 'with open(...) as f:' risks leaving file descriptors open if an error occurs.",
+          recommendation:
+            "Use the 'with open(...) as f:' pattern for automatic and safe resource cleanup.",
           snippet: trimmed,
           source: "static-analysis",
         });
@@ -508,7 +633,8 @@ function scanFileForIssues(
           file: relativePath,
           line: lineNum,
           title: "Comparison to None Using Equality Operator",
-          description: "Comparisons to None should always use 'is' or 'is not', never the equality operators (== or !=).",
+          description:
+            "Comparisons to None should always use 'is' or 'is not', never the equality operators (== or !=).",
           recommendation: "Replace '== None' with 'is None' or '!= None' with 'is not None'.",
           snippet: trimmed,
           source: "static-analysis",
@@ -516,7 +642,10 @@ function scanFileForIssues(
       }
 
       // Suspicious conditions
-      if ((/if\s+True\s*:/.test(trimmed) || /if\s+False\s*:/.test(trimmed)) && !trimmed.startsWith("#")) {
+      if (
+        (/if\s+True\s*:/.test(trimmed) || /if\s+False\s*:/.test(trimmed)) &&
+        !trimmed.startsWith("#")
+      ) {
         issues.push({
           id: `bug_${relativePath}_${issueId++}`,
           category: "bug",
@@ -546,7 +675,10 @@ function scanFileForIssues(
           line: lineNum,
           title: `Non-Standard Function Naming: ${fnNameMatch[1]}`,
           description: `Function '${fnNameMatch[1]}' uses PascalCase. PEP 8 standard specifies snake_case for Python functions.`,
-          recommendation: `Rename function to '${fnNameMatch[1].replace(/([A-Z])/g, "_$1").toLowerCase().replace(/^_/, "")}'.`,
+          recommendation: `Rename function to '${fnNameMatch[1]
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "")}'.`,
           snippet: trimmed,
           source: "static-analysis",
         });
@@ -574,7 +706,11 @@ function scanFileForIssues(
       }
     }
 
-    if (/\+=\s*['"]/.test(line) && (line.includes("for ") || lines.slice(Math.max(0, idx - 5), idx).some((l) => /^\s*for\s+/.test(l)))) {
+    if (
+      /\+=\s*['"]/.test(line) &&
+      (line.includes("for ") ||
+        lines.slice(Math.max(0, idx - 5), idx).some((l) => /^\s*for\s+/.test(l)))
+    ) {
       issues.push({
         id: `perf_${relativePath}_${issueId++}`,
         category: "performance",
@@ -592,8 +728,11 @@ function scanFileForIssues(
     }
 
     // Repeated DB query inside loop
-    if (/(?:cursor\.execute|session\.query|\.query\(|\.fetch\().*inside/i.test(line) ||
-        (line.includes("cursor.execute") && lines.slice(Math.max(0, idx - 5), idx).some((l) => /^\s*for\s+/.test(l)))) {
+    if (
+      /(?:cursor\.execute|session\.query|\.query\(|\.fetch\().*inside/i.test(line) ||
+      (line.includes("cursor.execute") &&
+        lines.slice(Math.max(0, idx - 5), idx).some((l) => /^\s*for\s+/.test(l)))
+    ) {
       issues.push({
         id: `perf_${relativePath}_${issueId++}`,
         category: "performance",
@@ -603,7 +742,8 @@ function scanFileForIssues(
         file: relativePath,
         line: lineNum,
         title: "Database Query Executed Inside Loop",
-        description: "Executing database queries within an iteration loop triggers N+1 query performance degradation.",
+        description:
+          "Executing database queries within an iteration loop triggers N+1 query performance degradation.",
         recommendation: "Batch fetch records with an 'IN' query or join before entering the loop.",
         snippet: trimmed,
         source: "static-analysis",
@@ -613,7 +753,13 @@ function scanFileForIssues(
     // 4. CODE QUALITY CHECKS
     // Deep nesting (> 4 indentation levels)
     const indentMatch = line.match(/^(\s+)/);
-    if (indentMatch && indentMatch[1].length >= 16 && trimmed && !trimmed.startsWith("#") && !trimmed.startsWith("//")) {
+    if (
+      indentMatch &&
+      indentMatch[1].length >= 16 &&
+      trimmed &&
+      !trimmed.startsWith("#") &&
+      !trimmed.startsWith("//")
+    ) {
       issues.push({
         id: `qual_${relativePath}_${issueId++}`,
         category: "quality",
@@ -624,7 +770,8 @@ function scanFileForIssues(
         line: lineNum,
         title: "Deeply Nested Logic (Nesting Depth >= 4)",
         description: "Excessive nesting degrades code readability and testability.",
-        recommendation: "Refactor into smaller helper functions or use guard clauses with early returns.",
+        recommendation:
+          "Refactor into smaller helper functions or use guard clauses with early returns.",
         snippet: trimmed,
         source: "static-analysis",
       });
@@ -633,7 +780,15 @@ function scanFileForIssues(
     // Unreachable code check (line directly following return / raise / break with same indent)
     if (idx > 0) {
       const prevLine = lines[idx - 1].trim();
-      if (/^(return\b|raise\b|break\b|continue\b)/.test(prevLine) && trimmed && !trimmed.startsWith("#") && !trimmed.startsWith("else:") && !trimmed.startsWith("elif:") && !trimmed.startsWith("except:") && !trimmed.startsWith("finally:")) {
+      if (
+        /^(return\b|raise\b|break\b|continue\b)/.test(prevLine) &&
+        trimmed &&
+        !trimmed.startsWith("#") &&
+        !trimmed.startsWith("else:") &&
+        !trimmed.startsWith("elif:") &&
+        !trimmed.startsWith("except:") &&
+        !trimmed.startsWith("finally:")
+      ) {
         const prevIndent = (lines[idx - 1].match(/^(\s*)/)?.[1] || "").length;
         const currIndent = (line.match(/^(\s*)/)?.[1] || "").length;
         if (currIndent === prevIndent && prevIndent > 0) {
@@ -679,9 +834,7 @@ function scanFileForIssues(
 /**
  * Builds module dependency analysis (graph, hubs, cycle detection).
  */
-function analyzeModuleDependencies(
-  filesMap: Record<string, FileDetail>,
-): ModuleDependencyAnalysis {
+function analyzeModuleDependencies(filesMap: Record<string, FileDetail>): ModuleDependencyAnalysis {
   const nodes: ModuleDependencyNode[] = [];
   const edges: { source: string; target: string }[] = [];
   const allFilePaths = Object.keys(filesMap);
@@ -809,7 +962,9 @@ function analyzeModuleDependencies(
   return {
     nodes,
     edges,
-    highlyConnectedModules: highlyConnectedModules.sort((a, b) => b.connectionsCount - a.connectionsCount),
+    highlyConnectedModules: highlyConnectedModules.sort(
+      (a, b) => b.connectionsCount - a.connectionsCount,
+    ),
     circularDependencies,
     totalInternalDependencies: totalInternal,
     totalExternalDependencies: totalExternal,
@@ -874,9 +1029,22 @@ export async function analyzeDirectory(
         }
 
         const lowerName = entry.name.toLowerCase();
-        if (lowerName === "test" || lowerName === "tests" || lowerName === "spec" || lowerName === "__tests__") {
+        if (
+          lowerName === "test" ||
+          lowerName === "tests" ||
+          lowerName === "spec" ||
+          lowerName === "__tests__"
+        ) {
           testDirectoriesSet.add(relPath);
-        } else if (lowerName === "src" || lowerName === "lib" || lowerName === "app" || lowerName === "backend" || lowerName === "frontend" || lowerName === "api" || lowerName === "components") {
+        } else if (
+          lowerName === "src" ||
+          lowerName === "lib" ||
+          lowerName === "app" ||
+          lowerName === "backend" ||
+          lowerName === "frontend" ||
+          lowerName === "api" ||
+          lowerName === "components"
+        ) {
           sourceDirectoriesSet.add(relPath);
         }
 
@@ -886,7 +1054,11 @@ export async function analyzeDirectory(
         const lowerName = entry.name.toLowerCase();
 
         // Check if sensitive or ignored file
-        if (entry.name.startsWith(".env") || entry.name.endsWith(".key") || entry.name.endsWith(".pem")) {
+        if (
+          entry.name.startsWith(".env") ||
+          entry.name.endsWith(".key") ||
+          entry.name.endsWith(".pem")
+        ) {
           ignoredStats["secrets/.env"] = (ignoredStats["secrets/.env"] || 0) + 1;
           continue;
         }
@@ -927,10 +1099,23 @@ export async function analyzeDirectory(
           category = "docs";
           docFiles++;
           if (relPath.toLowerCase().includes("api")) hasApiDocs = true;
-        } else if (lowerName === "dockerfile" || lowerName === "makefile" || lowerName === "cmakelists.txt" || lowerName === "pom.xml" || lowerName === "build.gradle" || lowerName.includes("vite.config") || lowerName.includes("tsconfig")) {
+        } else if (
+          lowerName === "dockerfile" ||
+          lowerName === "makefile" ||
+          lowerName === "cmakelists.txt" ||
+          lowerName === "pom.xml" ||
+          lowerName === "build.gradle" ||
+          lowerName.includes("vite.config") ||
+          lowerName.includes("tsconfig")
+        ) {
           category = "build";
           buildFiles.push(relPath);
-        } else if (relPath.startsWith(".github/workflows") || lowerName.startsWith("docker-compose") || lowerName === "procfile" || lowerName.includes("nginx")) {
+        } else if (
+          relPath.startsWith(".github/workflows") ||
+          lowerName.startsWith("docker-compose") ||
+          lowerName === "procfile" ||
+          lowerName.includes("nginx")
+        ) {
           category = "deployment";
           deploymentFiles.push(relPath);
         } else if (
@@ -986,17 +1171,29 @@ export async function analyzeDirectory(
         }
 
         // Check for if __name__ == "__main__" entry point in Python
-        if (ext === ".py" && content.includes('__name__ == "__main__"') && !entryPoints.includes(relPath)) {
+        if (
+          ext === ".py" &&
+          content.includes('__name__ == "__main__"') &&
+          !entryPoints.includes(relPath)
+        ) {
           entryPoints.push(relPath);
         }
 
         // Inspect README for install and usage instructions
         if (hasReadme && lowerName.startsWith("readme") && content) {
           const lowerContent = content.toLowerCase();
-          if (lowerContent.includes("install") || lowerContent.includes("setup") || lowerContent.includes("getting started")) {
+          if (
+            lowerContent.includes("install") ||
+            lowerContent.includes("setup") ||
+            lowerContent.includes("getting started")
+          ) {
             hasInstallInReadme = true;
           }
-          if (lowerContent.includes("usage") || lowerContent.includes("run") || lowerContent.includes("quickstart")) {
+          if (
+            lowerContent.includes("usage") ||
+            lowerContent.includes("run") ||
+            lowerContent.includes("quickstart")
+          ) {
             hasUsageInReadme = true;
           }
         }
@@ -1030,7 +1227,9 @@ export async function analyzeDirectory(
           });
         } else if (entry.name === "pyproject.toml") {
           manifestsFound.push(relPath);
-          const depMatches = content.matchAll(/([a-zA-Z0-9_\-]+)\s*=\s*['"]([0-9a-zA-Z^~><=.]+)['"]/g);
+          const depMatches = content.matchAll(
+            /([a-zA-Z0-9_-]+)\s*=\s*['"]([0-9a-zA-Z^~><=.]+)['"]/g,
+          );
           for (const m of depMatches) {
             if (m[1] && m[1] !== "python") {
               dependencies.push({
@@ -1069,13 +1268,25 @@ export async function analyzeDirectory(
           } catch {
             // ignore malformed package.json
           }
-        } else if (entry.name === "pom.xml" || entry.name === "build.gradle" || entry.name === "CMakeLists.txt") {
+        } else if (
+          entry.name === "pom.xml" ||
+          entry.name === "build.gradle" ||
+          entry.name === "CMakeLists.txt"
+        ) {
           manifestsFound.push(relPath);
         }
 
         // Detailed code structure analysis
-        let functions: { name: string; line: number; params: string[]; docstring?: string; lines?: number; returns?: string }[] = [];
-        let classes: { name: string; line: number; methodsCount: number; methods?: string[] }[] = [];
+        let functions: {
+          name: string;
+          line: number;
+          params: string[];
+          docstring?: string;
+          lines?: number;
+          returns?: string;
+        }[] = [];
+        let classes: { name: string; line: number; methodsCount: number; methods?: string[] }[] =
+          [];
         let imports: string[] = [];
         let internalImports: string[] = [];
         let externalImports: string[] = [];
@@ -1092,8 +1303,13 @@ export async function analyzeDirectory(
           if (isTest) {
             testFunctionsCount += functions.length;
           }
-        } else if ((ext === ".ts" || ext === ".tsx" || ext === ".js" || ext === ".jsx") && content) {
-          const fnMatches = content.matchAll(/(?:export\s+)?(?:async\s+)?function\s+([a-zA-Z_]\w*)\s*\((.*?)\)/g);
+        } else if (
+          (ext === ".ts" || ext === ".tsx" || ext === ".js" || ext === ".jsx") &&
+          content
+        ) {
+          const fnMatches = content.matchAll(
+            /(?:export\s+)?(?:async\s+)?function\s+([a-zA-Z_]\w*)\s*\((.*?)\)/g,
+          );
           for (const m of fnMatches) {
             functions.push({
               name: m[1],
@@ -1134,7 +1350,8 @@ export async function analyzeDirectory(
               line: fn.line,
               title: `Large Function: ${fn.name}() (${fn.lines} lines)`,
               description: `Function exceeds recommended size threshold of 60 lines (${fn.lines} lines).`,
-              recommendation: "Decompose into smaller helper functions with focused single responsibilities.",
+              recommendation:
+                "Decompose into smaller helper functions with focused single responsibilities.",
               source: "static-analysis",
             });
           }
@@ -1149,7 +1366,8 @@ export async function analyzeDirectory(
               line: fn.line,
               title: `Excessive Parameters: ${fn.name}() (${fn.params.length} params)`,
               description: `Function declares ${fn.params.length} parameters, exceeding the threshold of 5.`,
-              recommendation: "Group parameters into a configuration object, Pydantic model, or dataclass.",
+              recommendation:
+                "Group parameters into a configuration object, Pydantic model, or dataclass.",
               source: "static-analysis",
             });
           }
@@ -1168,7 +1386,8 @@ export async function analyzeDirectory(
               line: cls.line,
               title: `Large Class: ${cls.name} (${cls.methodsCount} methods)`,
               description: `Class contains ${cls.methodsCount} methods, suggesting high coupling or God-object tendency.`,
-              recommendation: "Consider extracting specialized responsibility into delegate service classes.",
+              recommendation:
+                "Consider extracting specialized responsibility into delegate service classes.",
               source: "static-analysis",
             });
           }
@@ -1241,7 +1460,8 @@ export async function analyzeDirectory(
       line: 1,
       title: "Circular Module Dependency",
       description: cd.description,
-      recommendation: "Refactor shared functionality into a common base module to break the import cycle.",
+      recommendation:
+        "Refactor shared functionality into a common base module to break the import cycle.",
       source: "static-analysis",
     });
   });
@@ -1293,7 +1513,11 @@ export async function analyzeDirectory(
     (file.externalImports || []).forEach((extPkg) => {
       const cleanPkg = extPkg.toLowerCase();
       if (isPy) {
-        if (!PYTHON_STDLIB.has(cleanPkg) && !depNames.has(cleanPkg) && !projectModuleNames.has(cleanPkg)) {
+        if (
+          !PYTHON_STDLIB.has(cleanPkg) &&
+          !depNames.has(cleanPkg) &&
+          !projectModuleNames.has(cleanPkg)
+        ) {
           missingImports.push({
             file: file.path,
             line: 1,
@@ -1315,7 +1539,12 @@ export async function analyzeDirectory(
           });
         }
       } else if (file.language.includes("JavaScript") || file.language.includes("TypeScript")) {
-        if (!NODE_STDLIB.has(cleanPkg) && !depNames.has(cleanPkg) && !projectModuleNames.has(cleanPkg) && !cleanPkg.startsWith("@/")) {
+        if (
+          !NODE_STDLIB.has(cleanPkg) &&
+          !depNames.has(cleanPkg) &&
+          !projectModuleNames.has(cleanPkg) &&
+          !cleanPkg.startsWith("@/")
+        ) {
           missingImports.push({
             file: file.path,
             line: 1,
@@ -1328,23 +1557,62 @@ export async function analyzeDirectory(
   });
 
   // Framework Detection based on verified evidence
-  if (depNames.has("fastapi") || Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("fastapi")))) {
-    frameworks.push({ name: "FastAPI", category: "Backend", evidence: "fastapi in dependencies/imports" });
+  if (
+    depNames.has("fastapi") ||
+    Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("fastapi")))
+  ) {
+    frameworks.push({
+      name: "FastAPI",
+      category: "Backend",
+      evidence: "fastapi in dependencies/imports",
+    });
   }
-  if (depNames.has("flask") || Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("flask")))) {
-    frameworks.push({ name: "Flask", category: "Backend", evidence: "flask in dependencies/imports" });
+  if (
+    depNames.has("flask") ||
+    Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("flask")))
+  ) {
+    frameworks.push({
+      name: "Flask",
+      category: "Backend",
+      evidence: "flask in dependencies/imports",
+    });
   }
-  if (depNames.has("django") || Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("django")))) {
-    frameworks.push({ name: "Django", category: "Backend", evidence: "django in dependencies/imports" });
+  if (
+    depNames.has("django") ||
+    Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("django")))
+  ) {
+    frameworks.push({
+      name: "Django",
+      category: "Backend",
+      evidence: "django in dependencies/imports",
+    });
   }
-  if (depNames.has("sqlalchemy") || Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("sqlalchemy")))) {
-    frameworks.push({ name: "SQLAlchemy", category: "Database/ORM", evidence: "sqlalchemy in dependencies/imports" });
+  if (
+    depNames.has("sqlalchemy") ||
+    Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("sqlalchemy")))
+  ) {
+    frameworks.push({
+      name: "SQLAlchemy",
+      category: "Database/ORM",
+      evidence: "sqlalchemy in dependencies/imports",
+    });
   }
   if (depNames.has("pytest") || testFiles > 0) {
-    frameworks.push({ name: "Pytest", category: "Testing", evidence: "pytest in dependencies or test directory present" });
+    frameworks.push({
+      name: "Pytest",
+      category: "Testing",
+      evidence: "pytest in dependencies or test directory present",
+    });
   }
-  if (depNames.has("react") || Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("react")))) {
-    frameworks.push({ name: "React", category: "Frontend", evidence: "react in dependencies/imports" });
+  if (
+    depNames.has("react") ||
+    Object.values(filesMap).some((f) => f.imports.some((i) => i.includes("react")))
+  ) {
+    frameworks.push({
+      name: "React",
+      category: "Frontend",
+      evidence: "react in dependencies/imports",
+    });
   }
   if (depNames.has("next")) {
     frameworks.push({ name: "Next.js", category: "Frontend", evidence: "next in dependencies" });
@@ -1356,16 +1624,28 @@ export async function analyzeDirectory(
     frameworks.push({ name: "Vite", category: "Build/Tooling", evidence: "vite in dependencies" });
   }
   if (depNames.has("@tanstack/react-router") || depNames.has("@tanstack/react-start")) {
-    frameworks.push({ name: "TanStack Start / Router", category: "Frontend", evidence: "@tanstack dependencies" });
+    frameworks.push({
+      name: "TanStack Start / Router",
+      category: "Frontend",
+      evidence: "@tanstack dependencies",
+    });
   }
   if (depNames.has("tailwindcss") || depNames.has("@tailwindcss/vite")) {
-    frameworks.push({ name: "Tailwind CSS", category: "Frontend", evidence: "tailwindcss in dependencies" });
+    frameworks.push({
+      name: "Tailwind CSS",
+      category: "Frontend",
+      evidence: "tailwindcss in dependencies",
+    });
   }
   if (depNames.has("torch") || depNames.has("pytorch")) {
     frameworks.push({ name: "PyTorch", category: "ML/AI", evidence: "torch in dependencies" });
   }
   if (depNames.has("drizzle-orm")) {
-    frameworks.push({ name: "Drizzle ORM", category: "Database/ORM", evidence: "drizzle-orm in dependencies" });
+    frameworks.push({
+      name: "Drizzle ORM",
+      category: "Database/ORM",
+      evidence: "drizzle-orm in dependencies",
+    });
   }
 
   // Format language stats
@@ -1377,7 +1657,8 @@ export async function analyzeDirectory(
       linesOfCode: stat.linesOfCode,
       percentage: Math.round((stat.linesOfCode / totalLoc) * 100),
       color: Object.values(LANGUAGE_EXTENSIONS).find((l) => l.name === name)?.color || "#888888",
-      analysisSupported: Object.values(LANGUAGE_EXTENSIONS).find((l) => l.name === name)?.supported ?? false,
+      analysisSupported:
+        Object.values(LANGUAGE_EXTENSIONS).find((l) => l.name === name)?.supported ?? false,
     }))
     .sort((a, b) => b.linesOfCode - a.linesOfCode);
 
@@ -1394,16 +1675,18 @@ export async function analyzeDirectory(
   };
 
   // Documentation analysis & gaps
-  const docstringCoveragePercent = totalFunctionsCount > 0
-    ? Math.round((documentedFunctionsCount / totalFunctionsCount) * 100)
-    : 100;
+  const docstringCoveragePercent =
+    totalFunctionsCount > 0
+      ? Math.round((documentedFunctionsCount / totalFunctionsCount) * 100)
+      : 100;
 
   const docGaps: string[] = [];
   if (!hasReadme) docGaps.push("No README.md found at root.");
   if (!hasInstallInReadme) docGaps.push("README lacks explicit Installation / Setup guide.");
   if (!hasUsageInReadme) docGaps.push("README lacks Usage / Getting Started guide.");
   if (!hasApiDocs) docGaps.push("No API documentation or endpoint specifications found.");
-  if (docstringCoveragePercent < 50) docGaps.push(`Docstring coverage is low (${docstringCoveragePercent}%).`);
+  if (docstringCoveragePercent < 50)
+    docGaps.push(`Docstring coverage is low (${docstringCoveragePercent}%).`);
 
   const documentation: DocumentationAnalysis = {
     hasReadme,
@@ -1443,9 +1726,12 @@ export async function analyzeDirectory(
     .sort((a, b) => b.lines - a.lines)
     .slice(0, 5);
 
-  const averageFunctionSize = allFunctionsList.length > 0
-    ? Math.round(allFunctionsList.reduce((sum, fn) => sum + fn.lines, 0) / allFunctionsList.length)
-    : 0;
+  const averageFunctionSize =
+    allFunctionsList.length > 0
+      ? Math.round(
+          allFunctionsList.reduce((sum, fn) => sum + fn.lines, 0) / allFunctionsList.length,
+        )
+      : 0;
 
   const structure: StructureAnalysisDetails = {
     entryPoints,
@@ -1521,7 +1807,9 @@ export async function analyzeDirectory(
       largeFunctionsCount: qualityIssues.filter((i) => i.title.startsWith("Large Function")).length,
       largeFilesCount: qualityIssues.filter((i) => i.title.startsWith("Large File")).length,
       unusedImportsCount: unusedImports.length,
-      highComplexityCount: qualityIssues.filter((i) => i.title.includes("Nesting") || i.title.includes("Complexity")).length,
+      highComplexityCount: qualityIssues.filter(
+        (i) => i.title.includes("Nesting") || i.title.includes("Complexity"),
+      ).length,
       issues: qualityIssues,
     },
     bugs: {
@@ -1590,14 +1878,18 @@ Provide a concise, grounded architectural evaluation in JSON format:
 
     if (apiKey) {
       const { generateText } = await import("ai");
-      const { createLovableAiGatewayProvider, ANALYSIS_MODEL } = await import("./ai-gateway.server.ts");
+      const { createLovableAiGatewayProvider, ANALYSIS_MODEL } =
+        await import("./ai-gateway.server.ts");
       const gateway = createLovableAiGatewayProvider(apiKey);
       const { text } = await generateText({
         model: gateway(ANALYSIS_MODEL),
         system: "You are a principal software architect. Respond with strict JSON only.",
         prompt,
       });
-      const cleaned = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+      const cleaned = text
+        .replace(/^\s*```(?:json)?/i, "")
+        .replace(/```\s*$/, "")
+        .trim();
       return JSON.parse(cleaned);
     }
   } catch {
@@ -1606,17 +1898,26 @@ Provide a concise, grounded architectural evaluation in JSON format:
 
   return {
     overview: `This project contains ${data.totalFiles} files with approximately ${data.totalLinesOfCode} lines of code across ${data.languages.join(", ") || "various languages"}.`,
-    architecture: data.frameworks.length > 0
-      ? `Built with ${data.frameworks.join(", ")}.`
-      : "Standard modular repository layout.",
+    architecture:
+      data.frameworks.length > 0
+        ? `Built with ${data.frameworks.join(", ")}.`
+        : "Standard modular repository layout.",
     strengths: [
-      data.frameworks.length > 0 ? `Modern stack with ${data.frameworks[0]}` : "Modular organization",
+      data.frameworks.length > 0
+        ? `Modern stack with ${data.frameworks[0]}`
+        : "Modular organization",
       "Deterministic static analysis completed successfully",
     ],
     keyConcerns: [
-      data.issuesCounts.security > 0 ? `${data.issuesCounts.security} potential security issue(s) detected` : "Clean security surface",
-      data.issuesCounts.bugs > 0 ? `${data.issuesCounts.bugs} potential bug(s) identified` : "No obvious runtime logic bugs",
-      data.issuesCounts.performance > 0 ? `${data.issuesCounts.performance} performance optimization opportunity(s)` : "Optimal algorithmic flow",
+      data.issuesCounts.security > 0
+        ? `${data.issuesCounts.security} potential security issue(s) detected`
+        : "Clean security surface",
+      data.issuesCounts.bugs > 0
+        ? `${data.issuesCounts.bugs} potential bug(s) identified`
+        : "No obvious runtime logic bugs",
+      data.issuesCounts.performance > 0
+        ? `${data.issuesCounts.performance} performance optimization opportunity(s)`
+        : "Optimal algorithmic flow",
     ],
     recommendations: [
       data.issuesCounts.security > 0
@@ -1679,7 +1980,9 @@ sys.exit(0)
 
     const { exitCode } = await runCommand("python", ["-c", pyExtractScript, zipPath, extractDir]);
     if (exitCode === 2) {
-      throw new Error("This archive could not be safely processed: contains path traversal sequences.");
+      throw new Error(
+        "This archive could not be safely processed: contains path traversal sequences.",
+      );
     }
     if (exitCode === 3) {
       throw new Error("Archive extraction exceeds maximum permitted size of 50MB.");
@@ -1729,7 +2032,9 @@ export async function ingestGitHubAndAnalyze(repoUrl: string) {
       headers: { "User-Agent": "PyLens-Codebase-Analyzer" },
     });
     if (!resp.ok) {
-      throw new Error(`Unable to access this repository (HTTP ${resp.status}). Check the URL and repository visibility.`);
+      throw new Error(
+        `Unable to access this repository (HTTP ${resp.status}). Check the URL and repository visibility.`,
+      );
     }
 
     const arrayBuffer = await resp.arrayBuffer();

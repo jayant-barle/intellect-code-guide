@@ -52,10 +52,11 @@ const PROGRESS_STAGES = [
 function AnalyzerPage() {
   const [result, setResult] = useState<CodebaseAnalysisResult | null>(null);
   const [progressStageIndex, setProgressStageIndex] = useState<number>(0);
-  const [lastSource, setLastSource] = useState<{
-    type: "local" | "github" | "zip";
-    payload: any;
-  } | null>(null);
+  const [lastSource, setLastSource] = useState<
+    | { type: "local" | "github"; payload: string }
+    | { type: "zip"; payload: { base64Data: string; filename: string } }
+    | null
+  >(null);
 
   const stageIntervalRef = useRef<number | null>(null);
 
@@ -98,15 +99,11 @@ function AnalyzerPage() {
       stopProgressAnimation();
       setResult(data);
       setLastSource({ type: "local", payload: folderPath });
-      toast.success(
-        `Codebase analyzed successfully! Found ${data.overview.totalFiles} files.`,
-      );
+      toast.success(`Codebase analyzed successfully! Found ${data.overview.totalFiles} files.`);
     },
     onError: (err) => {
       stopProgressAnimation();
-      toast.error(
-        `Local analysis failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      toast.error(`Local analysis failed: ${err instanceof Error ? err.message : String(err)}`);
     },
   });
 
@@ -120,27 +117,17 @@ function AnalyzerPage() {
       stopProgressAnimation();
       setResult(data);
       setLastSource({ type: "github", payload: repoUrl });
-      toast.success(
-        `GitHub repository analyzed! Parsed ${data.overview.totalFiles} files.`,
-      );
+      toast.success(`GitHub repository analyzed! Parsed ${data.overview.totalFiles} files.`);
     },
     onError: (err) => {
       stopProgressAnimation();
-      toast.error(
-        `GitHub analysis failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      toast.error(`GitHub analysis failed: ${err instanceof Error ? err.message : String(err)}`);
     },
   });
 
   // 3. ZIP Mutation
   const zipMutation = useMutation({
-    mutationFn: async ({
-      base64Data,
-      filename,
-    }: {
-      base64Data: string;
-      filename: string;
-    }) => {
+    mutationFn: async ({ base64Data, filename }: { base64Data: string; filename: string }) => {
       startProgressAnimation();
       return analyzeZipServerFn({ data: { base64Data, filename } });
     },
@@ -148,22 +135,15 @@ function AnalyzerPage() {
       stopProgressAnimation();
       setResult(data);
       setLastSource({ type: "zip", payload: variables });
-      toast.success(
-        `Archive unpacked and analyzed! Evaluated ${data.overview.totalFiles} files.`,
-      );
+      toast.success(`Archive unpacked and analyzed! Evaluated ${data.overview.totalFiles} files.`);
     },
     onError: (err) => {
       stopProgressAnimation();
-      toast.error(
-        `Archive analysis failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      toast.error(`Archive analysis failed: ${err instanceof Error ? err.message : String(err)}`);
     },
   });
 
-  const isLoading =
-    localMutation.isPending ||
-    gitHubMutation.isPending ||
-    zipMutation.isPending;
+  const isLoading = localMutation.isPending || gitHubMutation.isPending || zipMutation.isPending;
 
   // Re-run analysis on the last project
   const handleRefresh = () => {
@@ -192,12 +172,8 @@ function AnalyzerPage() {
           </div>
 
           <div className="space-y-2 max-w-md">
-            <h2 className="text-xl font-bold font-mono text-foreground">
-              Analyzing Codebase
-            </h2>
-            <p className="font-mono text-xs text-neon">
-              {PROGRESS_STAGES[progressStageIndex]}
-            </p>
+            <h2 className="text-xl font-bold font-mono text-foreground">Analyzing Codebase</h2>
+            <p className="font-mono text-xs text-neon">{PROGRESS_STAGES[progressStageIndex]}</p>
           </div>
 
           {/* Sequential Step Progress Tracker */}
@@ -212,8 +188,8 @@ function AnalyzerPage() {
                     isPast
                       ? "text-foreground font-medium"
                       : isCurrent
-                      ? "text-neon font-bold"
-                      : "text-muted-foreground/40"
+                        ? "text-neon font-bold"
+                        : "text-muted-foreground/40"
                   }`}
                 >
                   {isPast ? (
@@ -230,7 +206,8 @@ function AnalyzerPage() {
           </div>
 
           <p className="font-mono text-[11px] text-muted-foreground max-w-sm">
-            Static analysis runs safely without executing untrusted code. Secrets and private keys are never exposed.
+            Static analysis runs safely without executing untrusted code. Secrets and private keys
+            are never exposed.
           </p>
         </div>
       ) : result ? (
@@ -246,9 +223,7 @@ function AnalyzerPage() {
         <CodebaseLanding
           onAnalyzeLocalPath={(path) => localMutation.mutate(path)}
           onAnalyzeGitHub={(url) => gitHubMutation.mutate(url)}
-          onAnalyzeZip={(base64, filename) =>
-            zipMutation.mutate({ base64Data: base64, filename })
-          }
+          onAnalyzeZip={(base64, filename) => zipMutation.mutate({ base64Data: base64, filename })}
           isLoading={isLoading}
           progressStep={PROGRESS_STAGES[progressStageIndex]}
         />

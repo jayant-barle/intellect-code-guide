@@ -68,8 +68,8 @@ export function PerformanceIssueCard({ issue }: PerformanceIssueCardProps) {
         issue.severity === "Critical"
           ? "border-destructive/40 shadow-sm shadow-destructive/5"
           : issue.severity === "High"
-          ? "border-orange-500/40"
-          : "border-border hover:border-border/80"
+            ? "border-orange-500/40"
+            : "border-border hover:border-border/80"
       }`}
     >
       {/* Header Bar */}
@@ -118,9 +118,7 @@ export function PerformanceIssueCard({ issue }: PerformanceIssueCardProps) {
             <Lightbulb className="size-3 text-amber-400" />
             Recommended Optimization
           </div>
-          <p className="text-[11px] text-foreground font-sans leading-normal">
-            {issue.suggestion}
-          </p>
+          <p className="text-[11px] text-foreground font-sans leading-normal">{issue.suggestion}</p>
         </div>
 
         <div className="rounded border border-neon/30 bg-neon/5 p-2.5 space-y-1">

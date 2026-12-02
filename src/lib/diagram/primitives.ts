@@ -117,7 +117,7 @@ export function computeOrthogonalPath(
     const len1 = Math.hypot(dx1, dy1);
     const len2 = Math.hypot(dx2, dy2);
 
-    if (len1 < 2 || len2 < 2 || (Math.abs(dx1 * dy2 - dy1 * dx2) < 0.01)) {
+    if (len1 < 2 || len2 < 2 || Math.abs(dx1 * dy2 - dy1 * dx2) < 0.01) {
       parts.push(`L ${curr.x} ${curr.y}`);
       continue;
     }
@@ -219,7 +219,10 @@ export function routeOrthogonalEdge(
     const rawMaskX = Math.round((start.x + end.x) / 2 - labelW / 2);
     const maskX =
       Math.abs(end.x - start.x) > labelW + 12
-        ? Math.max(Math.min(start.x, end.x) + 6, Math.min(Math.max(start.x, end.x) - labelW - 6, rawMaskX))
+        ? Math.max(
+            Math.min(start.x, end.x) + 6,
+            Math.min(Math.max(start.x, end.x) - labelW - 6, rawMaskX),
+          )
         : isVerticalMid
           ? Math.round(midPt.x + 8)
           : rawMaskX;
@@ -275,7 +278,11 @@ export function renderDefs(tokens: DesignTokens, dottedPaper: boolean): string {
 </defs>`;
 }
 
-export function renderZoneSvg(zone: PositionedZone, tokens: DesignTokens, typo: TypographyTokens): string {
+export function renderZoneSvg(
+  zone: PositionedZone,
+  tokens: DesignTokens,
+  typo: TypographyTokens,
+): string {
   const stroke = zone.accent ? tokens.accent : tokens.ruleSolid;
   const fill = zone.accent ? tokens.accentTint : tokens.paper2;
   const eyebrow = zone.eyebrow || zone.label;
@@ -285,7 +292,12 @@ export function renderZoneSvg(zone: PositionedZone, tokens: DesignTokens, typo: 
 </g>`;
 }
 
-export function renderEdgeSvg(edge: PositionedEdge, tokens: DesignTokens, typo: TypographyTokens, animated: boolean): string {
+export function renderEdgeSvg(
+  edge: PositionedEdge,
+  tokens: DesignTokens,
+  typo: TypographyTokens,
+  animated: boolean,
+): string {
   const stroke =
     edge.role === "accent"
       ? tokens.accent
@@ -296,7 +308,11 @@ export function renderEdgeSvg(edge: PositionedEdge, tokens: DesignTokens, typo: 
           : tokens.muted;
 
   const markerId =
-    edge.role === "accent" ? "dd-arrow-accent" : edge.role === "link" ? "dd-arrow-link" : "dd-arrow";
+    edge.role === "accent"
+      ? "dd-arrow-accent"
+      : edge.role === "link"
+        ? "dd-arrow-link"
+        : "dd-arrow";
 
   const dash =
     edge.style === "dashed"
@@ -306,7 +322,8 @@ export function renderEdgeSvg(edge: PositionedEdge, tokens: DesignTokens, typo: 
         : "";
 
   const markerStart = edge.bidirectional ? ' marker-start="url(#dd-arrow-start)"' : "";
-  const motionAttr = animated && edge.step ? ` data-motion-item="true" data-step="${edge.step}"` : "";
+  const motionAttr =
+    animated && edge.step ? ` data-motion-item="true" data-step="${edge.step}"` : "";
 
   const labelMarkup = edge.labelMask
     ? `<rect class="dd-label-mask" x="${edge.labelMask.x}" y="${edge.labelMask.y}" width="${edge.labelMask.width}" height="${edge.labelMask.height}" rx="3" fill="${tokens.paper}"/>
@@ -331,15 +348,12 @@ export function renderNodeSvg(
   const isRemoved = node.status === "removed";
   const isBlocked = node.status === "blocked";
 
-  const stroke = isFocal
-    ? tokens.accent
-    : isBlocked || isRemoved
-      ? "#dc2626"
-      : tokens.ruleSolid;
+  const stroke = isFocal ? tokens.accent : isBlocked || isRemoved ? "#dc2626" : tokens.ruleSolid;
 
   const fill = isFocal ? tokens.accentTint : tokens.paper;
   const strokeDash = isRemoved ? ' stroke-dasharray="4,3"' : "";
-  const motionAttr = options.animated && node.step ? ` data-motion-item="true" data-step="${node.step}"` : "";
+  const motionAttr =
+    options.animated && node.step ? ` data-motion-item="true" data-step="${node.step}"` : "";
 
   let shapeEl: string;
   if (node.shape === "diamond") {
@@ -354,11 +368,23 @@ export function renderNodeSvg(
     shapeEl = `<rect class="dd-node-box" x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isFocal ? 1.8 : 1.2}"${strokeDash}/>`;
   }
 
-  const hasCompartments = (node.fields && node.fields.length > 0) || (node.methods && node.methods.length > 0);
-  const iconMarkup = node.shape === "diamond" ? "" : renderSemanticIcon(node.kind, node.x + 10, node.y + 12, isFocal ? tokens.accent : tokens.muted);
+  const hasCompartments =
+    (node.fields && node.fields.length > 0) || (node.methods && node.methods.length > 0);
+  const iconMarkup =
+    node.shape === "diamond"
+      ? ""
+      : renderSemanticIcon(
+          node.kind,
+          node.x + 10,
+          node.y + 12,
+          isFocal ? tokens.accent : tokens.muted,
+        );
   const textX = node.shape === "diamond" ? node.x + node.width / 2 : node.x + 32;
   const anchor = node.shape === "diamond" ? ' text-anchor="middle"' : "";
-  const maxLabelChars = Math.max(10, Math.floor((node.width - (node.shape === "diamond" ? 24 : 44)) / 6.8));
+  const maxLabelChars = Math.max(
+    10,
+    Math.floor((node.width - (node.shape === "diamond" ? 24 : 44)) / 6.8),
+  );
 
   let bodyText: string;
   if (hasCompartments) {
@@ -375,7 +401,9 @@ export function renderNodeSvg(
       curY += 14;
     }
     if (node.methods && node.methods.length > 0) {
-      lines.push(`<line x1="${node.x}" y1="${curY - 6}" x2="${node.x + node.width}" y2="${curY - 6}" stroke="${tokens.rule}" stroke-width="1"/>`);
+      lines.push(
+        `<line x1="${node.x}" y1="${curY - 6}" x2="${node.x + node.width}" y2="${curY - 6}" stroke="${tokens.rule}" stroke-width="1"/>`,
+      );
       curY += 8;
       for (const m of node.methods.slice(0, 4)) {
         lines.push(
@@ -395,7 +423,8 @@ export function renderNodeSvg(
     }`;
   }
 
-  const badgeText = node.badge || (node.status && node.status !== "normal" ? node.status.toUpperCase() : "");
+  const badgeText =
+    node.badge || (node.status && node.status !== "normal" ? node.status.toUpperCase() : "");
   const badgeMarkup =
     showBadge && badgeText
       ? (() => {
