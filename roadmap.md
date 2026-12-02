@@ -1,0 +1,3 @@
+- [ ] Replace server filesystem and subprocess assumptions with bounded GitHub and browser-selected folder inputs.
+- [ ] Save compact codebase reports locally and show repository structure and issues in History.
+- [ ] Repair existing build blockers, verify GitHub and folder analysis plus History, and check runtime/build logs.

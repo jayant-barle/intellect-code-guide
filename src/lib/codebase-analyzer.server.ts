@@ -1,8 +1,12 @@
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import * as os from "node:os";
-import { spawn } from "node:child_process";
+import {
+  MAX_CODEBASE_FILES,
+  MAX_CODEBASE_FILE_BYTES,
+  MAX_CODEBASE_TOTAL_BYTES,
+  normalizeCodebasePath,
+  shouldReadCodebasePath,
+} from "./codebase-file-input";
 import type {
+  CodebaseFileInput,
   CodebaseAnalysisResult,
   CodebaseIssue,
   DependencyInfo,
@@ -20,9 +24,21 @@ import type {
 } from "./codebase-analyzer-types";
 
 // Maximum limits for safe processing
-const MAX_TOTAL_FILES = 2000;
+const MAX_TOTAL_FILES = MAX_CODEBASE_FILES;
 const MAX_FILE_SIZE_BYTES = 1024 * 1024; // 1MB per source file for analysis
-const MAX_EXTRACT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB total extraction limit
+
+const path = {
+  join: (...parts: string[]) => parts.filter(Boolean).join("/").replace(/\/+/g, "/"),
+  extname: (value: string) => {
+    const name = value.split("/").pop() ?? "";
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? name.slice(dot) : "";
+  },
+  basename: (value: string, suffix = "") => {
+    const name = value.split("/").pop() ?? "";
+    return suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
+  },
+};
 
 const IGNORED_DIRECTORIES = new Set([
   ".git",
@@ -348,8 +364,17 @@ print(json.dumps({
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
-    const fnMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\s*\((.*?)\)/);
+    const fnMatch = trimmed.match(/^(?:async\s+)?def\s+([a-zA-Z_]\w*)\s*\((.*?)\)\s*(?:->\s*([^:]+))?:/);
     if (fnMatch) {
+      const indent = line.match(/^\s*/)?.[0].length ?? 0;
+      let endLine = idx + 1;
+      for (let cursor = idx + 1; cursor < lines.length; cursor++) {
+        const candidate = lines[cursor] ?? "";
+        if (candidate.trim() && (candidate.match(/^\s*/)?.[0].length ?? 0) <= indent) break;
+        if (candidate.trim()) endLine = cursor + 1;
+      }
+      const following = lines.slice(idx + 1, Math.min(idx + 4, lines.length)).join("\n");
+      const docMatch = following.match(/^\s+["']{3}([\s\S]*?)["']{3}/);
       functions.push({
         name: fnMatch[1],
         line: idx + 1,
@@ -362,7 +387,13 @@ print(json.dumps({
     }
     const clsMatch = trimmed.match(/^class\s+([a-zA-Z_]\w*)/);
     if (clsMatch) {
-      classes.push({ name: clsMatch[1], line: idx + 1, methodsCount: 0 });
+      const classIndent = line.match(/^\s*/)?.[0].length ?? 0;
+      const methods = lines.slice(idx + 1).flatMap((classLine) => {
+        const method = classLine.match(/^\s{1,}def\s+([a-zA-Z_]\w*)\s*\(/);
+        const indent = classLine.match(/^\s*/)?.[0].length ?? 0;
+        return method && indent > classIndent ? [method[1]] : [];
+      });
+      classes.push({ name: clsMatch[1], line: idx + 1, methodsCount: methods.length, methods });
     }
     if (trimmed.startsWith("import ")) {
       const imp = trimmed
@@ -384,7 +415,8 @@ print(json.dumps({
     }
   });
 
-  return { functions, classes, imports, internalImports, externalImports, complexity: 1 };
+  const complexity = (content.match(/^\s*(?:if|elif|for|while|try|except|with)\b/gm) ?? []).length;
+  return { functions, classes, imports: [...new Set(imports)], internalImports: [...new Set(internalImports)], externalImports: [...new Set(externalImports)], complexity };
 }
 
 /**

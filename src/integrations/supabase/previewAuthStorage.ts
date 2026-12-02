@@ -21,8 +21,11 @@ export function brokeredPreviewStorage() {
         new RegExp("^(?:id-preview(?:-[a-z0-9]+)?|project)--(" + UUID + ")(?:-dev)?(?=\\.|$)", "i"),
       )?.[1] ?? host.match(new RegExp("^(" + UUID + ")(?=[.-])", "i"))?.[1])
     : undefined;
-  const framed = window.parent && window.parent !== window;
-  if (!projectId || !framed) return localStorage;
+  // lib.dom types window.parent and location.ancestorOrigins as always set, but a
+  // detached frame has no parent and not every browser implements ancestorOrigins.
+  const parentWindow = window.parent as Window | null;
+  const framed = parentWindow !== null && parentWindow !== window;
+  if (!projectId || !framed) return safeLocalStorage();
 
   // Post only to the real editor ancestor, validated as a Lovable origin, so the
   // session token can never reach an untrusted embedder.
@@ -74,6 +77,8 @@ export function brokeredPreviewStorage() {
   // The editor may not be listening yet at the first getItem, so retry once.
   let firstGet = true;
   const RETRY_DELAY = 250;
+  // Blocked third-party storage throws here; seeding must not break broker reads.
+  const readLocal = (key: string): string | null | undefined => { try { return localStorage.getItem(key); } catch { return undefined; } };
 
   return {
     getItem: async (key: string) => {
@@ -92,7 +97,7 @@ export function brokeredPreviewStorage() {
         }
         return res.value;
       }
-      return localStorage.getItem(key);
+      return readLocal(key) ?? null;
     },
     setItem: (key: string, value: string) => {
       localStorage.setItem(key, value);
