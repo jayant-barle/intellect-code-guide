@@ -1,4 +1,4 @@
-"""Diagram exporters package (HTML, SVG, Block Registry JSON, PDF, PNG fallback)."""
+"""Diagram exporters package (HTML, SVG, Block Registry JSON, PDF, PNG)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import re
 from typing import Literal
 
 from app.diagrams.exporters.pdf import build_vector_pdf_bytes
+from app.diagrams.exporters.png import render_svg_to_png_bytes
 from app.diagrams.renderer import render_diagram
 from app.diagrams.tokens import DEFAULT_PROFILES
 from app.diagrams.validator import sanitize_svg_safety
@@ -88,12 +89,11 @@ def export_diagram(
             block_registry=rendered.block_registry,
         )
     if format_name == "png":
-        clean_svg = sanitize_svg_safety(rendered.svg).sanitized
         return ExportResult(
             format="png",
             filename=f"{base_name}.png",
             mime_type="image/png",
-            content=clean_svg.encode("utf-8"),
+            content=render_svg_to_png_bytes(rendered.svg),
             block_registry=rendered.block_registry,
         )
     raise ValueError(f"Unsupported export format: {format_name!r}")
@@ -104,4 +104,5 @@ __all__ = [
     "ExportResult",
     "build_vector_pdf_bytes",
     "export_diagram",
+    "render_svg_to_png_bytes",
 ]

@@ -298,7 +298,8 @@ def test_export_all_supported_formats() -> None:
     assert exp_png.json()["isBinary"] is True
     assert exp_png.json()["mimeType"] == "image/png"
     png_bytes = base64.b64decode(exp_png.json()["content"])
-    assert b"<svg" in png_bytes
+    assert png_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+    assert png_bytes[12:16] == b"IHDR"
 
 
 def test_generate_endpoint_local_ai_gateway_success_and_fallback(

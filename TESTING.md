@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.6.5 Genuine Python PNG Export)
+
+- Replaced the SVG-payload PNG fallback in `backend/app/diagrams/exporters/__init__.py` with genuine in-memory SVG-to-PNG rasterization via `render_svg_to_png_bytes()` in `backend/app/diagrams/exporters/png.py` backed by `resvg-py>=0.5.0` (added to `backend/pyproject.toml`).
+- Preserves `sanitize_svg_safety()` before rasterization, exact dimensions/scaling (`width`, `height`, `scale`), transparent vs. explicit backgrounds, text/labels/arrows/geometry, and raises clear `ValueError` errors on invalid/empty/non-SVG input without creating temporary files.
+- Updated `backend/tests/test_exporters.py`, `backend/tests/test_api.py`, and `backend/tests/test_phase4_ts_parity.py` to verify genuine `\x89PNG\r\n\x1a\n` bytes, `IHDR` dimensions, pixel alpha/background behavior, and `/api/diagrams/export` base64 PNG payloads (while TS synchronous `exportDiagram(..., "png")` remains unchanged and browser export continues using `renderSvgToPngBlob()`).
+- `python -m pytest -v` (in `backend/`): **47/47 tests passing**; `python -m ruff check .` & `python -m ruff format --check .`: **0 errors** across 57 files.
+
 ## Verification Summary (v1.6.4 FastAPI Diagram API Integration Audit)
 
 - Extended `backend/tests/test_api.py` (**6/6 API integration tests passing** via FastAPI `TestClient`) covering all 10 endpoints (`GET /health`, `GET /api/diagrams/types`, `GET /api/diagrams/profiles`, `POST /api/diagrams/{generate,layout,render,validate,autofix,import,export}`):

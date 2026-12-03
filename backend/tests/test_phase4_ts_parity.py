@@ -122,7 +122,12 @@ def test_importers_and_exporters_exact_parity_with_typescript() -> None:
             py_exp.block_registry.model_dump(by_alias=True, exclude_none=True)
             == (ts_exp["blockRegistry"])
         )
-        if ts_exp["isBinary"]:
+        if fmt == "png":
+            # TS synchronous exportDiagram returns an SVG fallback payload (browser uses Canvas);
+            # Python backend produces genuine rasterized PNG bytes with matching metadata.
+            assert isinstance(py_exp.content, bytes)
+            assert py_exp.content.startswith(b"\x89PNG\r\n\x1a\n")
+        elif ts_exp["isBinary"]:
             assert isinstance(py_exp.content, bytes)
             assert base64.b64encode(py_exp.content).decode("ascii") == ts_exp["content"]
         else:

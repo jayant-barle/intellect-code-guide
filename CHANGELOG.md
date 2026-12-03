@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.5] - 2026-12-03
+
+### Changed
+
+- Replaced the SVG-payload PNG fallback in `backend/app/diagrams/exporters/__init__.py` with genuine in-memory SVG-to-PNG rasterization (`backend/app/diagrams/exporters/png.py` using `resvg-py>=0.5.0` in `backend/pyproject.toml`), preserving SVG safety sanitization, dimensions/scaling, transparent/explicit backgrounds, and clear `ValueError` error handling.
+- Updated `backend/tests/test_exporters.py`, `backend/tests/test_api.py`, `backend/tests/test_phase4_ts_parity.py`, and `TESTING.md` to verify genuine PNG output.
+
 ## [1.6.4] - 2026-12-03
 
 ### Added
