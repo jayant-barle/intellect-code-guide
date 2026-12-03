@@ -7,8 +7,15 @@ import subprocess
 from pathlib import Path
 
 from app.diagrams.tokens import DEFAULT_PROFILES
-from app.diagrams.validator import render_and_validate_with_auto_fix
-from app.models.diagram import DIAGRAM_TYPE_IDS, DiagramDocument
+from app.diagrams.validator import render_and_validate_with_auto_fix, validate_raw_geometry
+from app.models.diagram import (
+    DIAGRAM_TYPE_IDS,
+    DiagramDocument,
+    Point2D,
+    PositionedEdge,
+    PositionedLabelMask,
+    PositionedRect,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -195,3 +202,191 @@ def test_edge_case_parity_across_all_54_diagram_types() -> None:
         assert py_res.rendered.svg == expected["svg"], f"SVG mismatch for {key}"
         assert py_report == expected["report"], f"Report mismatch for {key}"
         assert py_res.applied_fixes == expected["appliedFixes"], f"Fixes mismatch for {key}"
+
+
+def test_connector_edge_case_parity_across_diagram_types() -> None:
+    connector_cases: list[tuple[str, dict]] = [
+        (
+            "conn:missing_refs",
+            {
+                "type": "architecture",
+                "title": "Missing Refs",
+                "nodes": [{"id": "a", "label": "API"}],
+                "edges": [
+                    {"from": "a", "to": "ghost", "label": "Dangling"},
+                    {"from": "ghost", "to": "a"},
+                ],
+            },
+        ),
+        (
+            "conn:self_ref_arch",
+            {
+                "type": "architecture",
+                "title": "Self Ref",
+                "nodes": [{"id": "a", "label": "Worker"}],
+                "edges": [{"from": "a", "to": "a", "label": "Retry", "style": "dashed"}],
+            },
+        ),
+        (
+            "conn:self_ref_seq",
+            {
+                "type": "sequence",
+                "title": "Seq Self Call",
+                "nodes": [{"id": "a", "label": "Auth"}],
+                "edges": [{"from": "a", "to": "a", "label": "Validate JWT"}],
+            },
+        ),
+        (
+            "conn:multi_bidir",
+            {
+                "type": "flowchart",
+                "title": "Multi & Bidir",
+                "nodes": [
+                    {"id": "a", "label": "Client"},
+                    {"id": "b", "label": "Gateway"},
+                ],
+                "edges": [
+                    {"from": "a", "to": "b", "label": "Req 1", "bidirectional": True},
+                    {"from": "a", "to": "b", "label": "Req 2", "role": "accent"},
+                    {"from": "b", "to": "a", "label": "Resp", "style": "dotted"},
+                ],
+            },
+        ),
+        (
+            "conn:long_label",
+            {
+                "type": "architecture",
+                "title": "Long Connector Label",
+                "nodes": [
+                    {"id": "a", "label": "Producer"},
+                    {"id": "b", "label": "Consumer"},
+                ],
+                "edges": [
+                    {
+                        "from": "a",
+                        "to": "b",
+                        "label": "ExtremelyLongConnectorLabelExceedingTwentySixChars",
+                    }
+                ],
+            },
+        ),
+        (
+            "conn:empty_edges",
+            {
+                "type": "state",
+                "title": "No Connectors",
+                "nodes": [{"id": "s1", "label": "Idle"}, {"id": "s2", "label": "Done"}],
+                "edges": [],
+            },
+        ),
+        (
+            "conn:cycle",
+            {
+                "type": "state",
+                "title": "Cycle",
+                "nodes": [
+                    {"id": "s1", "label": "Init"},
+                    {"id": "s2", "label": "Run"},
+                    {"id": "s3", "label": "Wait"},
+                ],
+                "edges": [
+                    {"from": "s1", "to": "s2", "label": "start"},
+                    {"from": "s2", "to": "s3", "label": "pause"},
+                    {"from": "s3", "to": "s1", "label": "reset"},
+                ],
+            },
+        ),
+        (
+            "conn:sankey_zero",
+            {
+                "type": "sankey",
+                "title": "Sankey Zero Value",
+                "nodes": [{"id": "a", "label": "In"}, {"id": "b", "label": "Out"}],
+                "edges": [{"from": "a", "to": "b", "value": 0, "label": "0%"}],
+            },
+        ),
+    ]
+
+    ts_out = _run_ts_edge_cases(connector_cases)
+    for key, raw_doc in connector_cases:
+        doc = DiagramDocument.model_validate(raw_doc)
+        py_res = render_and_validate_with_auto_fix(doc, DEFAULT_PROFILES[0])
+        py_report = py_res.report.model_dump(by_alias=True, exclude_none=True)
+        expected = ts_out[key]
+
+        assert py_res.rendered.svg == expected["svg"], f"SVG mismatch for {key}"
+        assert py_report == expected["report"], f"Report mismatch for {key}"
+        assert py_res.applied_fixes == expected["appliedFixes"], f"Fixes mismatch for {key}"
+
+
+def test_raw_connector_geometry_validation_parity() -> None:
+    nodes = [
+        PositionedRect(id="n1", label="Gateway", kind="api", x=200, y=100, width=140, height=60),
+    ]
+    edges = [
+        PositionedEdge(
+            id="e_diag",
+            from_node="a",
+            to="b",
+            points=[Point2D(x=100, y=100), Point2D(x=250, y=200)],
+            path_d="M 100 100 L 250 200",
+            role="default",
+            style="solid",
+            label_mask=PositionedLabelMask(
+                id="m1", text="Calls", x=210, y=110, width=50, height=14, edge_id="e_diag"
+            ),
+        ),
+        PositionedEdge(
+            id="e_crowd",
+            from_node="c",
+            to="d",
+            points=[Point2D(x=102, y=102), Point2D(x=102, y=220)],
+            path_d="M 102 102 L 102 220",
+            role="default",
+            style="solid",
+        ),
+        PositionedEdge(
+            id="e_cross",
+            from_node="e",
+            to="f",
+            points=[Point2D(x=50, y=150), Point2D(x=200, y=150)],
+            path_d="M 50 150 L 200 150",
+            role="default",
+            style="solid",
+        ),
+        PositionedEdge(
+            id="e_zero",
+            from_node="g",
+            to="h",
+            points=[Point2D(x=500, y=500), Point2D(x=500, y=500)],
+            path_d="M 500 500 L 500 500",
+            role="default",
+            style="solid",
+        ),
+    ]
+    py_findings = [
+        f.model_dump(by_alias=True, exclude_none=True)
+        for f in validate_raw_geometry(nodes, edges, 1000, 600)
+    ]
+
+    ts_payload = {
+        "nodes": [n.model_dump(by_alias=True, exclude_none=True) for n in nodes],
+        "edges": [e.model_dump(by_alias=True, exclude_none=True) for e in edges],
+    }
+    script = (
+        "import fs from 'node:fs';\n"
+        "import { validateRawGeometry } from './src/lib/diagram/validator.ts';\n"
+        "const data = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+        "console.log(JSON.stringify(validateRawGeometry(data.nodes, data.edges, 1000, 600)));\n"
+    )
+    proc = subprocess.run(
+        ["node", "--experimental-strip-types", "--input-type=module", "-e", script],
+        cwd=REPO_ROOT,
+        input=json.dumps(ts_payload),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    ts_findings = json.loads(proc.stdout)
+    assert py_findings == ts_findings

@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.6.3 Connector Edge-Case Parity)
+
+- Extended `backend/tests/test_edge_case_parity.py` with `test_connector_edge_case_parity_across_diagram_types` and `test_raw_connector_geometry_validation_parity` covering missing/invalid node refs, self-referencing connectors, multiple/bidirectional connectors, very long connector labels, empty connector collections, cyclic graphs, zero-value Sankey edges, diagonal segments, crowded endpoints, intersecting connectors, clipped labels, and zero-length boundary connectors across `architecture`, `flowchart`, `sequence`, `state`, and `sankey`.
+- `python -m pytest -v` (in `backend/`): **42/42 tests passing** (`0` failures); `python -m ruff check .` & `python -m ruff format --check .`: **0 errors**.
+
 ## Verification Summary (v1.6.2 Merge Regression Fix)
 
 - `npm test`: **84/84 tests passing** across 23 suites.

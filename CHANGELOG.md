@@ -2,6 +2,12 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.3] - 2026-12-03
+
+### Added
+
+- Extended `backend/tests/test_edge_case_parity.py` with connector edge-case cross-language parity tests (missing/invalid refs, self-loops, multi/bidirectional edges, long labels, empty edges, cycles, zero-value Sankey, diagonal/crowded/intersecting/clipped-label/zero-length geometry) and updated `TESTING.md`.
+
 ## [1.6.2] - 2026-12-03
 
 ### Fixed
