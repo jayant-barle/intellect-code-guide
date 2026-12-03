@@ -2,6 +2,12 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.2] - 2026-12-03
+
+### Fixed
+
+- Resolved merge regressions from `7086c42` by restoring `src/integrations/supabase/previewAuthStorage.ts`, `src/lib/codebase-analyzer.server.ts`, `src/lib/test-generator.server.ts`, and `src/routeTree.gen.ts` to their pre-merge (`c5100ce`) state and formatting `src/components/CodebaseHistorySection.tsx`, `src/lib/codebase-file-input.ts`, `src/lib/codebase-history.client.ts`, and `src/lib/codebase-analyzer-types.ts`.
+
 ## [1.6.1] - 2026-12-03
 
 ### Fixed

@@ -5,30 +5,121 @@ export const MAX_CODEBASE_FILE_BYTES = 1024 * 1024;
 export const MAX_CODEBASE_TOTAL_BYTES = 5 * 1024 * 1024;
 
 const IGNORED_DIRECTORIES = new Set([
-  ".git", "node_modules", "__pycache__", ".venv", "venv", "env", "dist", "build",
-  ".output", ".tanstack", ".cache", ".vscode", ".idea", "coverage", ".pytest_cache",
-  ".turbo", ".next", ".wrangler", "target", "bin", "obj",
+  ".git",
+  "node_modules",
+  "__pycache__",
+  ".venv",
+  "venv",
+  "env",
+  "dist",
+  "build",
+  ".output",
+  ".tanstack",
+  ".cache",
+  ".vscode",
+  ".idea",
+  "coverage",
+  ".pytest_cache",
+  ".turbo",
+  ".next",
+  ".wrangler",
+  "target",
+  "bin",
+  "obj",
 ]);
 
 const IGNORED_EXTENSIONS = new Set([
-  ".pyc", ".pyo", ".pyd", ".min.js", ".min.css", ".map", ".lock", ".png", ".jpg",
-  ".jpeg", ".gif", ".ico", ".svg", ".mp4", ".webm", ".zip", ".tar", ".gz", ".woff",
-  ".woff2", ".ttf", ".eot", ".exe", ".dll", ".so", ".dylib", ".pdf", ".wasm",
+  ".pyc",
+  ".pyo",
+  ".pyd",
+  ".min.js",
+  ".min.css",
+  ".map",
+  ".lock",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".ico",
+  ".svg",
+  ".mp4",
+  ".webm",
+  ".zip",
+  ".tar",
+  ".gz",
+  ".woff",
+  ".woff2",
+  ".ttf",
+  ".eot",
+  ".exe",
+  ".dll",
+  ".so",
+  ".dylib",
+  ".pdf",
+  ".wasm",
 ]);
 
 const TEXT_EXTENSIONS = new Set([
-  ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".java", ".c", ".h", ".cpp",
-  ".cc", ".cxx", ".hpp", ".go", ".rs", ".html", ".css", ".json", ".yaml", ".yml",
-  ".sql", ".sh", ".md", ".rst", ".txt", ".toml", ".ini", ".cfg", ".xml", ".gradle",
-  ".properties", ".dockerignore", ".gitignore", ".env.example", ".vue", ".svelte", ".php",
-  ".rb", ".kt", ".swift", ".cs", ".scala", ".ex", ".exs", ".erl", ".hrl", ".pl",
+  ".py",
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".java",
+  ".c",
+  ".h",
+  ".cpp",
+  ".cc",
+  ".cxx",
+  ".hpp",
+  ".go",
+  ".rs",
+  ".html",
+  ".css",
+  ".json",
+  ".yaml",
+  ".yml",
+  ".sql",
+  ".sh",
+  ".md",
+  ".rst",
+  ".txt",
+  ".toml",
+  ".ini",
+  ".cfg",
+  ".xml",
+  ".gradle",
+  ".properties",
+  ".dockerignore",
+  ".gitignore",
+  ".env.example",
+  ".vue",
+  ".svelte",
+  ".php",
+  ".rb",
+  ".kt",
+  ".swift",
+  ".cs",
+  ".scala",
+  ".ex",
+  ".exs",
+  ".erl",
+  ".hrl",
+  ".pl",
 ]);
 
-const TEXT_FILENAMES = /^(readme|license|contributing|dockerfile|makefile|procfile|requirements(?:\..*)?|pyproject\.toml|package\.json|tsconfig(?:\..*)?|vite\.config(?:\..*)?|cargo\.toml|go\.mod|gemfile|rakefile)(?:\.|$)/i;
+const TEXT_FILENAMES =
+  /^(readme|license|contributing|dockerfile|makefile|procfile|requirements(?:\..*)?|pyproject\.toml|package\.json|tsconfig(?:\..*)?|vite\.config(?:\..*)?|cargo\.toml|go\.mod|gemfile|rakefile)(?:\.|$)/i;
 
 export function normalizeCodebasePath(input: string): string {
   const path = input.replace(/\\/g, "/").replace(/^\.\//, "");
-  if (!path || path.startsWith("/") || path.split("/").some((part) => part === ".." || part === "")) {
+  if (
+    !path ||
+    path.startsWith("/") ||
+    path.split("/").some((part) => part === ".." || part === "")
+  ) {
     throw new Error("This project contains an unsafe file path.");
   }
   return path;
@@ -45,7 +136,9 @@ export function shouldReadCodebasePath(input: string): boolean {
   if (parts.some((part) => IGNORED_DIRECTORIES.has(part) || part.startsWith(".env"))) return false;
   const filename = parts[parts.length - 1] ?? "";
   if (filename.endsWith(".key") || filename.endsWith(".pem")) return false;
-  const extension = filename.includes(".") ? filename.slice(filename.lastIndexOf(".")).toLowerCase() : "";
+  const extension = filename.includes(".")
+    ? filename.slice(filename.lastIndexOf(".")).toLowerCase()
+    : "";
   if (IGNORED_EXTENSIONS.has(extension)) return false;
   return TEXT_EXTENSIONS.has(extension) || TEXT_FILENAMES.test(filename);
 }
@@ -54,7 +147,10 @@ function removeCommonRoot(files: CodebaseFileInput[]): CodebaseFileInput[] {
   if (files.length === 0) return files;
   const firstSegments = files.map((file) => file.path.split("/")[0]);
   const root = firstSegments[0];
-  if (!root || !files.every((file) => file.path.includes("/") && file.path.split("/")[0] === root)) {
+  if (
+    !root ||
+    !files.every((file) => file.path.includes("/") && file.path.split("/")[0] === root)
+  ) {
     return files;
   }
   return files.map((file) => ({ ...file, path: file.path.slice(root.length + 1) }));
@@ -66,7 +162,9 @@ export async function readDirectoryFiles(fileList: FileList | File[]): Promise<{
 }> {
   const selectedFiles = Array.from(fileList);
   const projectName = selectedFiles[0]?.webkitRelativePath.split("/")[0] || "Uploaded project";
-  const candidates = selectedFiles.filter((file) => shouldReadCodebasePath(file.webkitRelativePath || file.name));
+  const candidates = selectedFiles.filter((file) =>
+    shouldReadCodebasePath(file.webkitRelativePath || file.name),
+  );
   if (candidates.length > MAX_CODEBASE_FILES) {
     throw new Error(`Select a project with no more than ${MAX_CODEBASE_FILES} text files.`);
   }
@@ -119,7 +217,8 @@ export async function readZipFile(file: File): Promise<{
 
   const entryCount = view.getUint16(endOffset + 10, true);
   const centralOffset = view.getUint32(endOffset + 16, true);
-  if (entryCount > MAX_CODEBASE_FILES) throw new Error(`ZIP uploads may contain at most ${MAX_CODEBASE_FILES} files.`);
+  if (entryCount > MAX_CODEBASE_FILES)
+    throw new Error(`ZIP uploads may contain at most ${MAX_CODEBASE_FILES} files.`);
 
   const decoder = new TextDecoder("utf-8", { fatal: false });
   const entries: CodebaseFileInput[] = [];
@@ -127,7 +226,8 @@ export async function readZipFile(file: File): Promise<{
   let cursor = centralOffset;
 
   for (let index = 0; index < entryCount; index++) {
-    if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error("This ZIP archive is damaged.");
+    if (view.getUint32(cursor, true) !== 0x02014b50)
+      throw new Error("This ZIP archive is damaged.");
     const flags = view.getUint16(cursor + 8, true);
     const method = view.getUint16(cursor + 10, true);
     const compressedSize = view.getUint32(cursor + 20, true);
@@ -143,26 +243,37 @@ export async function readZipFile(file: File): Promise<{
     if (entryName.endsWith("/")) continue;
     const normalizedPath = normalizeCodebasePath(entryName);
     const unixMode = externalAttributes >>> 16;
-    if ((unixMode & 0xf000) === 0xa000) throw new Error("ZIP archives containing symbolic links are not supported.");
-    if (!shouldReadCodebasePath(normalizedPath) || uncompressedSize > MAX_CODEBASE_FILE_BYTES) continue;
+    if ((unixMode & 0xf000) === 0xa000)
+      throw new Error("ZIP archives containing symbolic links are not supported.");
+    if (!shouldReadCodebasePath(normalizedPath) || uncompressedSize > MAX_CODEBASE_FILE_BYTES)
+      continue;
     if ((flags & 1) !== 0) throw new Error("Password-protected ZIP archives are not supported.");
-    if (uncompressedSize > MAX_CODEBASE_TOTAL_BYTES) throw new Error("ZIP expands beyond the 5 MB analysis limit.");
+    if (uncompressedSize > MAX_CODEBASE_TOTAL_BYTES)
+      throw new Error("ZIP expands beyond the 5 MB analysis limit.");
     totalBytes += uncompressedSize;
-    if (totalBytes > MAX_CODEBASE_TOTAL_BYTES) throw new Error("ZIP expands beyond the 5 MB analysis limit.");
+    if (totalBytes > MAX_CODEBASE_TOTAL_BYTES)
+      throw new Error("ZIP expands beyond the 5 MB analysis limit.");
     if (uncompressedSize === 0) {
       entries.push({ path: normalizedPath, content: "", size: 0 });
       continue;
     }
 
-    if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("This ZIP archive is damaged.");
+    if (view.getUint32(localOffset, true) !== 0x04034b50)
+      throw new Error("This ZIP archive is damaged.");
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
     const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
-    const contentBytes = method === 0 ? compressed : method === 8 ? await inflateRaw(compressed) : null;
+    const contentBytes =
+      method === 0 ? compressed : method === 8 ? await inflateRaw(compressed) : null;
     if (!contentBytes) throw new Error("This ZIP archive uses an unsupported compression method.");
-    if (contentBytes.byteLength !== uncompressedSize) throw new Error("This ZIP archive failed its size check.");
-    entries.push({ path: normalizedPath, content: decoder.decode(contentBytes), size: uncompressedSize });
+    if (contentBytes.byteLength !== uncompressedSize)
+      throw new Error("This ZIP archive failed its size check.");
+    entries.push({
+      path: normalizedPath,
+      content: decoder.decode(contentBytes),
+      size: uncompressedSize,
+    });
   }
 
   const files = removeCommonRoot(entries);

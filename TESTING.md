@@ -6,6 +6,13 @@
 npm test
 ```
 
+## Verification Summary (v1.6.2 Merge Regression Fix)
+
+- `npm test`: **84/84 tests passing** across 23 suites.
+- `npm run lint`: **0 errors** (9 pre-existing warnings in unrelated UI/route files).
+- `npx tsc --noEmit`: **0 errors**.
+- `npm run build`: **Succeeded** (`1.57s`).
+
 ## Verification Summary (v1.6.1 In-Flight AI Request Deduplication)
 
 - Added `src/lib/__tests__/analyze-dedup.test.ts` (**5/5 tests passing**) covering 5 simultaneous identical requests (1 AI call), distinct concurrent hashes (separate calls), error propagation + cleanup + retry, post-completion cache hit preservation, and race-safe `finally` cleanup.

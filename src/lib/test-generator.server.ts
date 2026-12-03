@@ -1,7 +1,13 @@
+import { spawn } from "node:child_process";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import * as os from "node:os";
 import type {
   CodeAnalysisResult,
   TestGenerationResult,
   TestCaseItem,
+  TestRunResult,
+  IndividualTestResult,
   SuggestedFix,
   TestCategory,
 } from "./test-generator-types";
@@ -1007,3 +1013,35 @@ export function analyzeFailureAndSuggestFix(
   };
 }
 
+/**
+ * Formats Python code using Python's built-in AST unparse.
+ */
+export async function formatPythonCode(code: string): Promise<string> {
+  const formatScript = `
+import ast, sys
+
+raw = sys.stdin.read()
+try:
+    tree = ast.parse(raw)
+    formatted = ast.unparse(tree)
+    print(formatted)
+except Exception as e:
+    sys.stderr.write(str(e))
+    sys.exit(1)
+`;
+
+  try {
+    const { stdout, exitCode } = await runPythonProcess(["-c", formatScript], {
+      input: code,
+      timeoutMs: 3000,
+    });
+
+    if (exitCode === 0 && stdout.trim()) {
+      return stdout;
+    }
+  } catch {
+    // ignore
+  }
+
+  return code;
+}

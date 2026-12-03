@@ -32,7 +32,9 @@ function openDatabase(): Promise<IDBDatabase> {
   return databasePromise;
 }
 
-export async function saveCodebaseReport(result: CodebaseAnalysisResult): Promise<CodebaseHistoryRecord> {
+export async function saveCodebaseReport(
+  result: CodebaseAnalysisResult,
+): Promise<CodebaseHistoryRecord> {
   const compactResult = JSON.parse(
     JSON.stringify(result, (key, value) => (key === "files" ? undefined : value)),
   ) as SavedCodebaseResult;
@@ -46,8 +48,10 @@ export async function saveCodebaseReport(result: CodebaseAnalysisResult): Promis
     const transaction = database.transaction(STORE_NAME, "readwrite");
     transaction.objectStore(STORE_NAME).put(record);
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("Could not save this report."));
-    transaction.onabort = () => reject(transaction.error ?? new Error("Saving this report was cancelled."));
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("Could not save this report."));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("Saving this report was cancelled."));
   });
   return record;
 }
