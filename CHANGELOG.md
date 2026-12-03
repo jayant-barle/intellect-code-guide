@@ -2,6 +2,13 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-03
+
+### Fixed
+
+- Added in-process single-flight deduplication (`executeInFlight` / `inFlightAnalyses` keyed by `codeHash`) in `src/lib/analyze.functions.ts` so concurrent cache-miss requests for identical Python code share one `generateAnalysis` + Supabase upsert call and clean up safely on settle.
+- Added concurrency regression tests in `src/lib/__tests__/analyze-dedup.test.ts` and documented the single-process scope in `TESTING.md`.
+
 ## [1.6.0] - 2026-12-03
 
 ### Added

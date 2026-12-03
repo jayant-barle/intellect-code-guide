@@ -6,6 +6,26 @@ const inputSchema = z.object({
   code: z.string().min(1, "Python code is required").max(20000),
 });
 
+// In-process single-flight registry (deduplicates concurrent cache misses within one Node/worker instance).
+const inFlightAnalyses = new Map<string, Promise<AnalyzeResponse>>();
+
+export async function executeInFlight<T>(
+  registry: Map<string, Promise<T>>,
+  key: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  const existing = registry.get(key);
+  if (existing) return existing;
+
+  const promise = work().finally(() => {
+    if (registry.get(key) === promise) {
+      registry.delete(key);
+    }
+  });
+  registry.set(key, promise);
+  return promise;
+}
+
 export type AnalysisRun = {
   result: AnalyzeResponse;
   cached: boolean;
@@ -40,23 +60,30 @@ export const analyzeCode = createServerFn({ method: "POST" })
       console.warn("[Database] Supabase cache lookup skipped:", err);
     }
 
-    let result: AnalyzeResponse;
-    try {
-      result = await generateAnalysis(data.code);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (message.includes("429")) throw new Error("Rate limit reached. Try again shortly.");
-      if (message.includes("402")) throw new Error("AI credits exhausted.");
-      throw new Error("Analysis failed. Please try again.");
-    }
+    const result = await executeInFlight(inFlightAnalyses, codeHash, async () => {
+      let generated: AnalyzeResponse;
+      try {
+        generated = await generateAnalysis(data.code);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (message.includes("429")) throw new Error("Rate limit reached. Try again shortly.");
+        if (message.includes("402")) throw new Error("AI credits exhausted.");
+        throw new Error("Analysis failed. Please try again.");
+      }
 
-    try {
-      await supabaseAdmin
-        .from("analyses")
-        .upsert({ code_hash: codeHash, code: data.code, result }, { onConflict: "code_hash" });
-    } catch (err) {
-      console.warn("[Database] Supabase cache write skipped:", err);
-    }
+      try {
+        await supabaseAdmin
+          .from("analyses")
+          .upsert(
+            { code_hash: codeHash, code: data.code, result: generated },
+            { onConflict: "code_hash" },
+          );
+      } catch (err) {
+        console.warn("[Database] Supabase cache write skipped:", err);
+      }
+
+      return generated;
+    });
 
     return { result, cached: false };
   });

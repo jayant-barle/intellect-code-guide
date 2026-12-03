@@ -6,6 +6,11 @@
 npm test
 ```
 
+## Verification Summary (v1.6.1 In-Flight AI Request Deduplication)
+
+- Added `src/lib/__tests__/analyze-dedup.test.ts` (**5/5 tests passing**) covering 5 simultaneous identical requests (1 AI call), distinct concurrent hashes (separate calls), error propagation + cleanup + retry, post-completion cache hit preservation, and race-safe `finally` cleanup.
+- **Deployment limitation:** `inFlightAnalyses` deduplicates concurrent requests within the same Node/worker instance; separate serverless instances do not share in-memory maps.
+
 ## Verification Summary (v1.6.0 Python Migration Phase 6)
 
 - Added `src/lib/diagram/python-api.ts`, `src/lib/diagram/dual-run.ts`, `src/lib/diagram/__tests__/python-api.test.ts` (**5/5 tests passing**), and `backend/tests/PHASE6_PARITY_REPORT.md`.
