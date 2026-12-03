@@ -6,6 +6,14 @@
 npm test
 ```
 
+## Verification Summary (v1.6.6 Python Backend Production Readiness Audit)
+
+- Hardened `backend/app/api/main.py`: explicit `PYLENS_CORS_ORIGINS` validation at startup (rejects `*` wildcard, empty, and non-`http(s)://` origins), restricted CORS methods/headers, `PYLENS_MAX_BODY_BYTES` request-size guard (`413`), explicit `debug=False` + traceback-free global `500` handler, and `/health` readiness verification (`54` registry types + `resvg_py` availability).
+- Added `test_production_config_cors_size_limit_and_safe_errors` in `backend/tests/test_api.py`.
+- `python -m pytest -v` (in `backend/`): **48/48 passed**; `python -m ruff check .` & `python -m ruff format --check .`: **0 errors** across 57 files; `python -m app.cli.diagram_cli doctor`: `ok: true`; `python -m pip check`: no broken requirements.
+- Frontend checks: `npm test` (**84/84 passed** across 23 suites), `npm run lint` (**0 errors**, 9 pre-existing warnings), `npx tsc --noEmit` (**0 errors**), `npm run build` (**succeeded**).
+- Note: live cloud/staging deployment and clean-room `pip install` in a fresh container were not executed locally (verified via local `pip check`, `uvicorn` ASGI app factory, and `TestClient`).
+
 ## Verification Summary (v1.6.5 Genuine Python PNG Export)
 
 - Replaced the SVG-payload PNG fallback in `backend/app/diagrams/exporters/__init__.py` with genuine in-memory SVG-to-PNG rasterization via `render_svg_to_png_bytes()` in `backend/app/diagrams/exporters/png.py` backed by `resvg-py>=0.5.0` (added to `backend/pyproject.toml`).

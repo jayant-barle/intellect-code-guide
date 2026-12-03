@@ -373,3 +373,56 @@ def test_generate_endpoint_local_ai_gateway_success_and_fallback(
     assert fallback_data["source"] == "local"
     assert fallback_data["svg"].startswith("<svg ")
     assert fallback_data["report"]["valid"] is True
+
+
+def test_production_config_cors_size_limit_and_safe_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Reject unsafe wildcard or empty CORS configuration at startup
+    for bad_cors in ("*", "http://localhost:5173,*", "", "   ", "ftp://bad.example"):
+        monkeypatch.setenv("PYLENS_CORS_ORIGINS", bad_cors)
+        with pytest.raises(ValueError):
+            create_app()
+
+    monkeypatch.setenv("PYLENS_CORS_ORIGINS", "https://app.pylens.example")
+    for bad_limit in ("not-an-int", "512"):
+        monkeypatch.setenv("PYLENS_MAX_BODY_BYTES", bad_limit)
+        with pytest.raises(ValueError):
+            create_app()
+
+    monkeypatch.setenv("PYLENS_MAX_BODY_BYTES", "2048")
+    hardened_app = create_app()
+    hardened_client = TestClient(hardened_app, raise_server_exceptions=False)
+
+    # Explicit CORS origin allowed; unknown origin omitted
+    allowed = hardened_client.get(
+        "/health",
+        headers={"Origin": "https://app.pylens.example"},
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers.get("access-control-allow-origin") == "https://app.pylens.example"
+
+    disallowed = hardened_client.get(
+        "/health",
+        headers={"Origin": "https://evil.example"},
+    )
+    assert disallowed.status_code == 200
+    assert "access-control-allow-origin" not in disallowed.headers
+
+    # Oversized payload rejected with 413 without hitting handler
+    oversized = hardened_client.post(
+        "/api/diagrams/generate",
+        json={"prompt": "x" * 3000},
+    )
+    assert oversized.status_code == 413
+
+    # Unhandled internal error does not leak tracebacks or secrets
+    @hardened_app.get("/_test-boom")
+    def _boom() -> None:
+        raise RuntimeError("secret-token-leak-check")
+
+    boom_res = hardened_client.get("/_test-boom")
+    assert boom_res.status_code == 500
+    assert boom_res.json() == {"detail": "Internal server error."}
+    assert "secret-token-leak-check" not in boom_res.text
+    assert "Traceback" not in boom_res.text

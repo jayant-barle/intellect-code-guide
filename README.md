@@ -30,6 +30,19 @@ npm run dev
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`: Enables Supabase analysis caching.
 - `PYLENS_USE_PYTHON_DIAGRAMS` / `VITE_PYLENS_USE_PYTHON_DIAGRAMS` (default `0`): Set to `1` with `PYLENS_PYTHON_API_URL` / `VITE_PYLENS_API_URL` (e.g. `http://127.0.0.1:8000`) to route Diagram Studio and server functions to the FastAPI backend in `backend/`. Set back to `0` for instant rollback to the TypeScript engine.
 
+### Python Backend Production Deployment (`backend/`)
+
+Requires **Python 3.12–3.14** (`requires-python = ">=3.12,<3.15"`). Install dependencies from `backend/` (`pip install -e .`) and start the ASGI server:
+
+```sh
+cd backend
+uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT:-8000}
+```
+
+- `PYLENS_CORS_ORIGINS`: Comma-separated explicit `http://` or `https://` origins (wildcard `*` is rejected at startup).
+- `PYLENS_MAX_BODY_BYTES` (default `2097152` / 2 MiB, minimum `1024`): Maximum HTTP request payload size (`413` when exceeded).
+- `GET /health`: Readiness/liveness check verifying all 54 diagram types and `resvg_py` PNG rasterizer availability (`200` `{"ok": true, "version": "1.5.0"}` or `503`).
+
 ## Usage & Verification Commands
 
 ```sh
