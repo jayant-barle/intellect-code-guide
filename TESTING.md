@@ -11,8 +11,8 @@ npm test
 - Hardened `backend/app/api/main.py`: explicit `PYLENS_CORS_ORIGINS` validation at startup (rejects `*` wildcard, empty, and non-`http(s)://` origins), restricted CORS methods/headers, `PYLENS_MAX_BODY_BYTES` request-size guard (`413`), explicit `debug=False` + traceback-free global `500` handler, and `/health` readiness verification (`54` registry types + `resvg_py` availability).
 - Added `test_production_config_cors_size_limit_and_safe_errors` in `backend/tests/test_api.py`.
 - `python -m pytest -v` (in `backend/`): **48/48 passed**; `python -m ruff check .` & `python -m ruff format --check .`: **0 errors** across 57 files; `python -m app.cli.diagram_cli doctor`: `ok: true`; `python -m pip check`: no broken requirements.
+- Isolated clean-venv & live Uvicorn smoke test (`pip install backend/`, `uvicorn app.api.main:app --host 127.0.0.1 --port 18765`, `PYLENS_CORS_ORIGINS=https://staging.pylens.example,http://localhost:5173`, `PYLENS_MAX_BODY_BYTES=4096`): verified `resvg-py==0.5.0`, `diagram_cli doctor` (`ok: true` from `backend/`), exact-limit `4096B` pass vs. `413` on `4097B` (`Content-Length` and chunked `Transfer-Encoding` without `Content-Length`), explicit CORS enforcement, `GET /health`, `/api/diagrams/{types,profiles}`, `POST /api/diagrams/{generate,render,validate}`, and genuine `\x89PNG\r\n\x1a\n` `/api/diagrams/export` (`format: "png"`). No remote staging platform is configured in the repo, so remote deployment was not executed.
 - Frontend checks: `npm test` (**84/84 passed** across 23 suites), `npm run lint` (**0 errors**, 9 pre-existing warnings), `npx tsc --noEmit` (**0 errors**), `npm run build` (**succeeded**).
-- Note: live cloud/staging deployment and clean-room `pip install` in a fresh container were not executed locally (verified via local `pip check`, `uvicorn` ASGI app factory, and `TestClient`).
 
 ## Verification Summary (v1.6.5 Genuine Python PNG Export)
 
