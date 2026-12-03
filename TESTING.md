@@ -6,6 +6,18 @@
 npm test
 ```
 
+## Verification Summary (v1.6.4 FastAPI Diagram API Integration Audit)
+
+- Extended `backend/tests/test_api.py` (**6/6 API integration tests passing** via FastAPI `TestClient`) covering all 10 endpoints (`GET /health`, `GET /api/diagrams/types`, `GET /api/diagrams/profiles`, `POST /api/diagrams/{generate,layout,render,validate,autofix,import,export}`):
+  - Registry category/search filtering, 5 profile presets (`sizeDimensions`, `detailBudgets`), and `422` rejection on invalid query/body schemas, malformed JSON, unknown diagram types, and unsupported import/export formats.
+  - Engine/validator/autofix wiring (`/layout` with `DesignProfile`, `/validate` reporting `text-overflow` without mutating, `/autofix` repairing long labels and populating `appliedFixes`).
+  - Importer + security handling (`mermaid`, `excalidraw`, `plantuml`, `drawio`), including XXE `<!DOCTYPE`/`<!ENTITY` rejection (`ok: false`), malformed XML rejection, and `<script>` sanitization.
+  - All 5 export formats (`html`, `svg`, `json` Block Registry `version: "1.0"`, `pdf` base64 `%PDF-1.4`, `png` base64 SVG payload).
+  - `/api/diagrams/generate` local mode (no API keys), mocked external AI Gateway (`httpx.MockTransport` -> `source: "ai"`), and automatic HTTP 502 fallback (`source: "local"`).
+- **Mocked external dependencies:** `httpx.AsyncClient` is patched with `httpx.MockTransport` for AI Gateway success and 502 fallback tests; zero live network calls are made.
+- **Known API contract notes:** `POST /api/diagrams/export` returns JSON (`ExportApiResponse` with base64 `content` for `pdf` and `png`) rather than raw binary HTTP bodies; `png` export returns sanitized SVG bytes (`image/png` metadata) matching `exporter.ts`; `POST /api/diagrams/import` returns HTTP `200` with `ok: false` on semantic/XML/XXE errors while Pydantic schema errors return `422`.
+- `python -m pytest -v` (in `backend/`): **46/46 tests passing** (6 API integration tests + 40 unit, security, and TypeScript parity tests); `python -m ruff check .` & `python -m ruff format --check .`: **0 errors** across 56 files.
+
 ## Verification Summary (v1.6.3 Connector Edge-Case Parity)
 
 - Extended `backend/tests/test_edge_case_parity.py` with `test_connector_edge_case_parity_across_diagram_types` and `test_raw_connector_geometry_validation_parity` covering missing/invalid node refs, self-referencing connectors, multiple/bidirectional connectors, very long connector labels, empty connector collections, cyclic graphs, zero-value Sankey edges, diagonal segments, crowded endpoints, intersecting connectors, clipped labels, and zero-length boundary connectors across `architecture`, `flowchart`, `sequence`, `state`, and `sankey`.

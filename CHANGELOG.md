@@ -2,6 +2,12 @@
 
 All notable changes to PyLens are documented in this file using [Semantic Versioning](https://semver.org/).
 
+## [1.6.4] - 2026-12-03
+
+### Added
+
+- Expanded `backend/tests/test_api.py` into a full FastAPI integration suite covering all 10 diagram endpoints (`/health`, `/api/diagrams/{types,profiles,generate,layout,render,validate,autofix,import,export}`), `422` schema/malformed-JSON validation, `/validate` vs. `/autofix` behavior, XXE and `<script>` sanitization, all 5 export formats, and mocked `httpx` AI Gateway success/fallback flows; documented integration scope and contract notes in `TESTING.md`.
+
 ## [1.6.3] - 2026-12-03
 
 ### Added
